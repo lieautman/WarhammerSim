@@ -21,7 +21,9 @@ function GameBoard() {
   return (
     <div
       style={{
-        width: "60vw",
+        width: "100%",
+        flex: 1,
+        minWidth: 0,
         height: "100vh",
         backgroundColor: "rgb(120, 120, 120)",
         overflow: "hidden"

@@ -1,7 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  buildings: []
+  buildings: [],
+  selectedLayoutId: null
 };
 
 export const BuildingSlice = createSlice({
@@ -9,32 +10,36 @@ export const BuildingSlice = createSlice({
   initialState,
   reducers: {
     addBuilding: (state, action) => {
-      let buildings = [...state.buildings];
       let newBuilding = { ...action.payload };
-      if (buildings.length !== 0)
-        newBuilding.buildingId = buildings[buildings.length - 1].buildingId + 1;
-      else newBuilding.buildingId = 0;
-      buildings.push(newBuilding);
-      return {
-        ...state,
-        buildings: buildings
-      };
+      newBuilding.buildingId =
+        state.buildings.length === 0
+          ? 0
+          : Math.max(...state.buildings.map((building) => building.buildingId)) +
+            1;
+      state.buildings.push(newBuilding);
+      state.selectedLayoutId = null;
     },
     removeBuilding: (state, action) => {
-      let buildings = [...state.buildings];
-      buildings = buildings.filter(
+      state.buildings = state.buildings.filter(
         (building) => building.buildingId !== action.payload
       );
-      return {
-        ...state,
-        buildings: buildings
-      };
+      state.selectedLayoutId = null;
+    },
+    loadBuildingLayout: (state, action) => {
+      state.buildings = action.payload.terrain.map((building, index) => ({
+        ...building,
+        buildingId: index
+      }));
+      state.selectedLayoutId = action.payload.id;
     }
   }
 });
 
-export const { addBuilding, removeBuilding } = BuildingSlice.actions;
+export const { addBuilding, removeBuilding, loadBuildingLayout } =
+  BuildingSlice.actions;
 
 export const selectBuildings = (state) => state.BuildingReducer.buildings;
+export const selectSelectedBuildingLayout = (state) =>
+  state.BuildingReducer.selectedLayoutId;
 
 export default BuildingSlice.reducer;

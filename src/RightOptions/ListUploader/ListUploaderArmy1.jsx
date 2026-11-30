@@ -9,15 +9,16 @@ function ListUploaderArmy1() {
   return (
     <div
       style={{
-        width: "18vw",
-        margin: "1vw"
+        width: "100%",
+        marginBottom: "8px",
+        boxSizing: "border-box"
       }}
     >
       Import json from new recruit:
       <div style={{ display: "flex" }}>
         <TextField
           size="small"
-          style={{ width: "10vw" }}
+          style={{ flex: 1, minWidth: 0 }}
           onChange={(event) => setArmyJson(event.target.value)}
         ></TextField>
         <Button

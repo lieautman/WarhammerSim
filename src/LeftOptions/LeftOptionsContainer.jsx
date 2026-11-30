@@ -2,32 +2,24 @@ import BuildingSOptions from "./BuildingsOptions/BuildingsOptions";
 import FactionPickerArmy1 from "./FactionPicker/FactionPickerArmy1";
 import FactionPickerArmy2 from "./FactionPicker/FactionPickerArmy2";
 
-function LeftOptionsContainer() {
+function LeftOptionsContainer({ width, collapsed, onToggle }) {
   return (
     <div
-      style={{
-        width: "20vw",
-        height: "100vh",
-        backgroundColor: "rgb(190, 190, 190)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center"
-      }}
+      className={`side-panel ${collapsed ? "collapsed" : ""}`}
+      style={{ width: collapsed ? 40 : width }}
     >
-      <div
-        style={{
-          width: "18vw",
-          margin: "1vw"
-        }}
-      >
-        <BuildingSOptions />
+      <div className="panel-toolbar">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={`${collapsed ? "Expand" : "Collapse"} left panel`}
+          title={`${collapsed ? "Expand" : "Collapse"} left panel`}
+        >
+          {collapsed ? "›" : "‹"}
+        </button>
       </div>
-      <div
-        style={{
-          width: "18vw",
-          margin: "1vw"
-        }}
-      >
+      <div className="panel-content" hidden={collapsed}>
+        <BuildingSOptions />
         <FactionPickerArmy1 />
         <FactionPickerArmy2 />
       </div>

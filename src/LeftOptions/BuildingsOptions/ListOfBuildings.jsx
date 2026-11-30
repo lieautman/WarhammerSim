@@ -6,6 +6,8 @@ import {
   removeBuilding
 } from "../../Game/GameState/BuildingSlice";
 
+const formatInches = (value) => Number((value / 10).toFixed(2));
+
 function ListOfBuildings() {
   const dispatch = useDispatch();
   const listOfBuildings = useSelector(selectBuildings);
@@ -94,7 +96,7 @@ function ListOfBuildings() {
                 justifyContent: "center"
               }}
             >
-              {building.XSize / 10}
+              {formatInches(building.XSize)}
             </Grid2>
             <Grid2
               size={1}
@@ -104,7 +106,7 @@ function ListOfBuildings() {
                 justifyContent: "center"
               }}
             >
-              {building.YSize / 10}
+              {formatInches(building.YSize)}
             </Grid2>
             <Grid2
               size={1}
@@ -114,7 +116,7 @@ function ListOfBuildings() {
                 justifyContent: "center"
               }}
             >
-              {building.X / 10}
+              {formatInches(building.X)}
             </Grid2>
             <Grid2
               size={1}
@@ -124,7 +126,7 @@ function ListOfBuildings() {
                 justifyContent: "center"
               }}
             >
-              {building.Y / 10}
+              {formatInches(building.Y)}
             </Grid2>
             <Grid2 size={2}>
               <Checkbox checked={building.isRuin} disabled={true} />

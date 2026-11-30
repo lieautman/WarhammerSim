@@ -2,24 +2,23 @@ import ListUploaderArmy1 from "./ListUploader/ListUploaderArmy1";
 import UnitlPickerArmy1 from "./UnitPicker/UnitlPickerArmy1";
 import UnitlPickerArmy2 from "./UnitPicker/UnitlPickerArmy2";
 
-function RightOptionsContainer() {
+function RightOptionsContainer({ width, collapsed, onToggle }) {
   return (
     <div
-      style={{
-        width: "20vw",
-        height: "100vh",
-        backgroundColor: "rgb(190, 190, 190)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center"
-      }}
+      className={`side-panel ${collapsed ? "collapsed" : ""}`}
+      style={{ width: collapsed ? 40 : width }}
     >
-      <div
-        style={{
-          width: "18vw",
-          margin: "1vw"
-        }}
-      >
+      <div className="panel-toolbar">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={`${collapsed ? "Expand" : "Collapse"} right panel`}
+          title={`${collapsed ? "Expand" : "Collapse"} right panel`}
+        >
+          {collapsed ? "‹" : "›"}
+        </button>
+      </div>
+      <div className="panel-content" hidden={collapsed}>
         <UnitlPickerArmy1 />
         <UnitlPickerArmy2 />
         <ListUploaderArmy1 />

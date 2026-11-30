@@ -7,6 +7,71 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.app-shell {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.game-area {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.side-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background-color: rgb(190, 190, 190);
+  transition: width 150ms ease;
+}
+
+.side-panel.collapsed {
+  align-items: center;
+}
+
+.panel-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: 4px;
+}
+
+.side-panel.collapsed .panel-toolbar {
+  justify-content: center;
+}
+
+.panel-toolbar button {
+  cursor: pointer;
+}
+
+.panel-content {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 1vw;
+  overflow: auto;
+}
+
+.resize-handle {
+  z-index: 1;
+  flex: 0 0 6px;
+  cursor: col-resize;
+  background: rgb(150, 150, 150);
+  touch-action: none;
+}
+
+.resize-handle:hover,
+.resize-handle:focus-visible {
+  background: rgb(90, 90, 90);
+  outline: none;
+}
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
