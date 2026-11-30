@@ -131,12 +131,12 @@ function GameMap({ zoom }) {
           y1={`${lastSelectedModelData.Y * zoom}px`}
           x2={`${
             (currentMouseCoords.X +
-              (lastSelectedModelData.baseHeight / 2) * 10) *
+              (lastSelectedModelData.baseWidth / 2) * 10) *
             zoom
           }px`}
           y2={`${
             (currentMouseCoords.Y +
-              (lastSelectedModelData.baseWidth / 2) * 10) *
+              (lastSelectedModelData.baseHeight / 2) * 10) *
             zoom
           }px`}
           stroke={

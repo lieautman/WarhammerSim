@@ -25,20 +25,18 @@ const initialState = {
     }
   ]
 };
-const sizeDict = new Map([
-  [25, 0.98425196],
-  [28, 1.10236219],
-  [32, 1.25984251],
-  [40, 1.57480314],
-  [50, 1.96850393],
-  [60, 2.36220472],
-  [70, 2.75590551],
-  [80, 3.14960629],
-  [90, 3.54330708],
-  [100, 3.93700787],
-  [130, 5.11811023],
-  [160, 6.29921259]
-]);
+const parseBaseSize = (baseSize) => {
+  const dimensions = baseSize?.match(
+    /^\s*(\d+(?:\.\d+)?)\s*(?:[x×]\s*(\d+(?:\.\d+)?)\s*)?mm\b/i
+  );
+  if (!dimensions) return null;
+
+  const width = Number(dimensions[1]) / 25.4;
+  const height = Number(dimensions[2] || dimensions[1]) / 25.4;
+  if (width <= 0 || height <= 0) return null;
+
+  return { width, height };
+};
 
 const AddUnitToUnitList = (newUnit, unitList, state) => {
   // Determine the next unitId
@@ -48,27 +46,21 @@ const AddUnitToUnitList = (newUnit, unitList, state) => {
     newUnit.unitId = 0;
   }
 
-  // Fetch the model's base width from modelData (redundant after we incorporate oval bases)
   const newUnitModelName = newUnit.models[0].name;
   const newUnitModelDataEntry = state.modelData.find(
     (model) => model.name.toUpperCase() === newUnitModelName.toUpperCase()
   );
-  const newUnitModelWidth = sizeDict.get(
-    parseInt(
-      newUnitModelDataEntry.base_size.substring(
-        0,
-        newUnitModelDataEntry.base_size.length - 2
-      )
-    )
+  const baseDimensions = parseBaseSize(
+    newUnitModelDataEntry && newUnitModelDataEntry.base_size
   );
-  if (!newUnitModelName || !newUnitModelWidth || !newUnitModelDataEntry) {
-    console.log(
-      "Model not supported! The size for that model is not yet implemented!"
+  if (!newUnitModelName || !newUnitModelDataEntry || !baseDimensions) {
+    console.error(
+      `Model not supported! A valid base size was not found for "${newUnitModelName}".`
     );
-    return state;
+    return unitList;
   }
-  newUnit.models[0].baseWidth = newUnitModelWidth;
-  newUnit.models[0].baseHeight = newUnitModelWidth;
+  newUnit.models[0].baseWidth = baseDimensions.width;
+  newUnit.models[0].baseHeight = baseDimensions.height;
   newUnit.models[0].movement = newUnitModelDataEntry.M;
   // Calculate X and Y coordinates
   if (unitList.length !== 0) {

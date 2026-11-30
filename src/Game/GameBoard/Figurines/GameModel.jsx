@@ -95,19 +95,6 @@ function GameModel({
               >
                 Source
               </a>
-              {imageAttribution.licenseUrl && (
-                <>
-                  {" · "}
-                  <a
-                    href={imageAttribution.licenseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ color: "inherit" }}
-                  >
-                    {imageAttribution.license?.toUpperCase()} license
-                  </a>
-                </>
-              )}
             </div>
           )}
         </>
