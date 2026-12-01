@@ -6,9 +6,10 @@ import { selectBuildings } from "../GameState/BuildingSlice";
 import {
   selectLastSelectedModelData,
   selectArmys,
-  moveSelectedModels
+  moveSelectedModels,
+  removeModelFromUnit
 } from "../GameState/ArmySlice";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 function GameMap({ zoom }) {
   const armys = useSelector(selectArmys);
   const buildings = useSelector(selectBuildings);
@@ -18,7 +19,42 @@ function GameMap({ zoom }) {
   const [isMovingModels, setIsMovingModels] = useState(false);
   const [startMouseOffset, setStartMouseOffset] = useState({ X: 0, Y: 0 });
   const [currentMouseCoords, setCurrentMouseCoords] = useState({ X: 0, Y: 0 }); //can add model width to both numbers to draw line from center
+  const [hoveredModel, setHoveredModel] = useState(null);
+  const lastMouseOffset = useRef({ X: 0, Y: 0 });
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const handleDelete = (event) => {
+      const target = event.target;
+      if (
+        event.key !== "Delete" ||
+        !hoveredModel ||
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      dispatch(removeModelFromUnit(hoveredModel));
+      setHoveredModel(null);
+      setIsMovingModels(false);
+    };
+
+    window.addEventListener("keydown", handleDelete);
+    return () => window.removeEventListener("keydown", handleDelete);
+  }, [dispatch, hoveredModel]);
+
+  const startModelMove = (event, anchorModel) => {
+    const offset = { X: event.clientX, Y: event.clientY };
+    setStartMouseOffset(offset);
+    lastMouseOffset.current = offset;
+    setCurrentMouseCoords({ X: anchorModel.X, Y: anchorModel.Y });
+    setIsMovingModels(true);
+  };
+
   return (
     <div
       style={{
@@ -32,20 +68,28 @@ function GameMap({ zoom }) {
       onMouseMove={(event) => {
         if (event.ctrlKey && isMovingModels) {
           event.preventDefault();
-          const X =
-            (event.clientX - startMouseOffset.X) / zoom +
-            lastSelectedModelData.X;
-          const Y =
-            (event.clientY - startMouseOffset.Y) / zoom +
-            lastSelectedModelData.Y;
-          dispatch(
-            moveSelectedModels({
-              X: X,
-              Y: Y
-            })
-          );
-          setCurrentMouseCoords({ X: X, Y: Y });
+          const deltaX =
+            (event.clientX - lastMouseOffset.current.X) / zoom;
+          const deltaY =
+            (event.clientY - lastMouseOffset.current.Y) / zoom;
+          if (deltaX !== 0 || deltaY !== 0) {
+            dispatch(moveSelectedModels({ deltaX, deltaY }));
+          }
+          lastMouseOffset.current = {
+            X: event.clientX,
+            Y: event.clientY
+          };
+          setCurrentMouseCoords({
+            X:
+              (event.clientX - startMouseOffset.X) / zoom +
+              lastSelectedModelData.X,
+            Y:
+              (event.clientY - startMouseOffset.Y) / zoom +
+              lastSelectedModelData.Y
+          });
           event.stopPropagation();
+        } else if (!event.ctrlKey) {
+          setIsMovingModels(false);
         }
       }}
     >
@@ -65,7 +109,9 @@ function GameMap({ zoom }) {
             isSelected={model.isSelected}
             name={model.name}
             setIsMovingModels={setIsMovingModels}
-            setStartMouseOffset={setStartMouseOffset}
+            startModelMove={startModelMove}
+            unitAnchor={unit.models[0]}
+            setHoveredModel={setHoveredModel}
             color={"rgb(211, 39, 0)"}
             selectedColor={"rgb(211, 139, 100)"}
           />
@@ -87,7 +133,9 @@ function GameMap({ zoom }) {
             isSelected={model.isSelected}
             name={model.name}
             setIsMovingModels={setIsMovingModels}
-            setStartMouseOffset={setStartMouseOffset}
+            startModelMove={startModelMove}
+            unitAnchor={unit.models[0]}
+            setHoveredModel={setHoveredModel}
             color={"rgb(0, 60, 211)"}
             selectedColor={"rgb(100, 160, 211)"}
           />
@@ -106,7 +154,8 @@ function GameMap({ zoom }) {
       ))}
       <svg
         style={{
-          position: "absolute"
+          position: "absolute",
+          zIndex: 2
         }}
         width={`${44 * 10 * zoom}px`}
         height={`${70 * 10 * zoom}px`}
@@ -127,8 +176,16 @@ function GameMap({ zoom }) {
         </text>
         <line
           style={{ display: !isMovingModels ? "none" : "block" }}
-          x1={`${lastSelectedModelData.X * zoom}px`}
-          y1={`${lastSelectedModelData.Y * zoom}px`}
+          x1={`${
+            (lastSelectedModelData.X +
+              (lastSelectedModelData.baseWidth / 2) * 10) *
+            zoom
+          }px`}
+          y1={`${
+            (lastSelectedModelData.Y +
+              (lastSelectedModelData.baseHeight / 2) * 10) *
+            zoom
+          }px`}
           x2={`${
             (currentMouseCoords.X +
               (lastSelectedModelData.baseWidth / 2) * 10) *

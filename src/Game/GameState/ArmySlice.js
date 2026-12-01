@@ -3,6 +3,8 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   factionData: [],
   modelData: [],
+  unitMaxSizes: {},
+  unitSizeDataStatus: "loading",
   lastSelectedModelData: {
     X: 0,
     Y: 0,
@@ -38,45 +40,212 @@ const parseBaseSize = (baseSize) => {
   return { width, height };
 };
 
-const AddUnitToUnitList = (newUnit, unitList, state) => {
-  // Determine the next unitId
-  if (unitList.length !== 0) {
-    newUnit.unitId = unitList[unitList.length - 1].unitId + 1;
-  } else {
-    newUnit.unitId = 0;
+const boardWidth = 44 * 10;
+const boardHeight = 70 * 10;
+const modelGap = 5;
+
+const getNextModelId = (models) =>
+  models.reduce((nextId, model) => Math.max(nextId, model.modelId + 1), 1);
+
+const hasModelCollision = (candidate, occupiedModels) =>
+  occupiedModels.some(
+    (model) =>
+      candidate.X < model.X + model.baseWidth * 10 &&
+      candidate.X + candidate.baseWidth * 10 > model.X &&
+      candidate.Y < model.Y + model.baseHeight * 10 &&
+      candidate.Y + candidate.baseHeight * 10 > model.Y
+  );
+
+const findModelPosition = ({
+  anchor,
+  baseWidth,
+  baseHeight,
+  armyId,
+  occupiedModels,
+  fallbackX = anchor.X
+}) => {
+  const width = baseWidth * 10;
+  const height = baseHeight * 10;
+  const direction = armyId === 0 ? 1 : -1;
+  const fits = (X, Y) =>
+    X >= 0 &&
+    Y >= 0 &&
+    X + width <= boardWidth &&
+    Y + height <= boardHeight &&
+    !hasModelCollision({ X, Y, baseWidth, baseHeight }, occupiedModels);
+
+  const rightX = anchor.X + width + modelGap;
+  if (fits(rightX, anchor.Y)) {
+    return { X: rightX, Y: anchor.Y };
   }
 
-  const newUnitModelName = newUnit.models[0].name;
+  for (
+    let Y = anchor.Y + direction * (height + modelGap);
+    Y >= 0 && Y + height <= boardHeight;
+    Y += direction * (height + modelGap)
+  ) {
+    if (fits(fallbackX, Y)) {
+      return { X: fallbackX, Y };
+    }
+  }
+
+  for (let Y = armyId === 0 ? 5 : boardHeight - height - 5; Y >= 0 && Y + height <= boardHeight; Y += direction * (height + modelGap)) {
+    for (let X = 5; X + width <= boardWidth; X += width + modelGap) {
+      if (fits(X, Y)) {
+        return { X, Y };
+      }
+    }
+  }
+
+  return { X: anchor.X, Y: anchor.Y };
+};
+
+const createModel = (name, modelId, baseWidth, baseHeight, movement, position) => ({
+  modelId,
+  X: position.X,
+  Y: position.Y,
+  isSelected: false,
+  name,
+  baseWidth,
+  baseHeight,
+  movement
+});
+
+const AddUnitToUnitList = (newUnit, unitList, state, armyId, modelCount = 1) => {
+  const modelName = newUnit.models[0].name;
   const newUnitModelDataEntry = state.modelData.find(
-    (model) => model.name.toUpperCase() === newUnitModelName.toUpperCase()
+    (model) => model.name.toUpperCase() === modelName.toUpperCase()
   );
   const baseDimensions = parseBaseSize(
     newUnitModelDataEntry && newUnitModelDataEntry.base_size
   );
-  if (!newUnitModelName || !newUnitModelDataEntry || !baseDimensions) {
+  if (!modelName || !newUnitModelDataEntry || !baseDimensions) {
     console.error(
-      `Model not supported! A valid base size was not found for "${newUnitModelName}".`
+      `Model not supported! A valid base size was not found for "${modelName}".`
     );
     return unitList;
   }
-  newUnit.models[0].baseWidth = baseDimensions.width;
-  newUnit.models[0].baseHeight = baseDimensions.height;
-  newUnit.models[0].movement = newUnitModelDataEntry.M;
-  // Calculate X and Y coordinates
-  if (unitList.length !== 0) {
-    // Fetch the model's base width from modelData (for last unit)
-    const lastUnit = unitList[unitList.length - 1];
-    newUnit.models[0].X =
-      lastUnit.models[0].X + lastUnit.models[0].baseWidth * 10 + 5;
-  } else {
-    newUnit.models[0].X = 5;
-  }
-  newUnit.models[0].Y = 5;
+  const maxModels = state.unitMaxSizes[modelName] ?? 1;
+  const count = Math.max(1, Math.min(maxModels, modelCount));
+  const nextUnitId = unitList.reduce(
+    (nextId, unit) => Math.max(nextId, unit.unitId + 1),
+    0
+  );
+  const occupiedModels = state.armys.flatMap((army) =>
+    (army.armyId === armyId ? unitList : army.units).flatMap(
+      (unit) => unit.models
+    )
+  );
+  const lastModel = unitList.length
+    ? unitList[unitList.length - 1].models.slice(-1)[0]
+    : null;
+  let anchor = lastModel
+    ? { X: lastModel.X + lastModel.baseWidth * 10 + modelGap, Y: lastModel.Y }
+    : {
+        X: 5,
+        Y:
+          armyId === 0
+            ? 5
+            : boardHeight - baseDimensions.height * 10 - 5
+      };
 
-  // Add the new unit to the army's units
-  unitList.push(newUnit);
+  if (anchor.X + baseDimensions.width * 10 > boardWidth) {
+    anchor = {
+      X: 5,
+      Y:
+        armyId === 0
+          ? 5
+          : boardHeight - baseDimensions.height * 10 - 5
+    };
+  }
+
+  const unitModels = [];
+  for (let index = 0; index < count; index += 1) {
+    const position =
+      index === 0
+        ? findModelPosition({
+            anchor: { X: anchor.X - baseDimensions.width * 10 - modelGap, Y: anchor.Y },
+            baseWidth: baseDimensions.width,
+            baseHeight: baseDimensions.height,
+            armyId,
+            occupiedModels,
+            fallbackX: anchor.X
+          })
+        : findModelPosition({
+            anchor: unitModels[index - 1],
+            baseWidth: baseDimensions.width,
+            baseHeight: baseDimensions.height,
+            armyId,
+            occupiedModels: [...occupiedModels, ...unitModels]
+          });
+    const model = createModel(
+      modelName,
+      index + 1,
+      baseDimensions.width,
+      baseDimensions.height,
+      newUnitModelDataEntry.M,
+      position
+    );
+    unitModels.push(model);
+  }
+
+  unitList.push({
+    ...newUnit,
+    unitId: nextUnitId,
+    maxModels,
+    models: unitModels
+  });
   return unitList;
 };
+
+const createAddedModel = (state, armyId, unit) => {
+  const lastModel = unit.models[unit.models.length - 1];
+  const occupiedModels = state.armys.flatMap((army) =>
+    army.units.flatMap((currentUnit) =>
+      currentUnit.unitId === unit.unitId && army.armyId === armyId
+        ? []
+        : currentUnit.models
+    )
+  );
+  const position = findModelPosition({
+    anchor: lastModel,
+    baseWidth: lastModel.baseWidth,
+    baseHeight: lastModel.baseHeight,
+    armyId,
+    occupiedModels: [...occupiedModels, ...unit.models]
+  });
+  return createModel(
+    lastModel.name,
+    getNextModelId(unit.models),
+    lastModel.baseWidth,
+    lastModel.baseHeight,
+    lastModel.movement,
+    position
+  );
+};
+
+const setSelectedModels = (armys, armyId, unitId, selected) =>
+  armys.map((army) => ({
+    ...army,
+    units: army.units.map((unit) => ({
+      ...unit,
+      models: unit.models.map((model) => ({
+        ...model,
+        isSelected:
+          army.armyId === armyId &&
+          unit.unitId === unitId &&
+          selected
+      }))
+    }))
+  }));
+
+const getLastSelectedModelData = (model) => ({
+  X: model.X,
+  Y: model.Y,
+  baseHeight: model.baseHeight,
+  baseWidth: model.baseWidth,
+  movement: model.movement
+});
 
 export const ArmySlice = createSlice({
   name: "ArmyState",
@@ -87,6 +256,20 @@ export const ArmySlice = createSlice({
     },
     loadModelData: (state, action) => {
       return { ...state, modelData: action.payload };
+    },
+    loadUnitSizeData: (state, action) => {
+      return {
+        ...state,
+        unitMaxSizes: action.payload,
+        unitSizeDataStatus: "loaded"
+      };
+    },
+    failUnitSizeData: (state, action) => {
+      return {
+        ...state,
+        unitSizeDataStatus: "error",
+        unitSizeDataError: action.payload
+      };
     },
     importFromNewRecruit: (state, actions) => {
       const { factionName, units, armyId } = actions.payload;
@@ -112,7 +295,12 @@ export const ArmySlice = createSlice({
           ]
         };
 
-        currentUnits = AddUnitToUnitList(newUnit, currentUnits, state);
+        currentUnits = AddUnitToUnitList(
+          newUnit,
+          currentUnits,
+          state,
+          armyId
+        );
       });
 
       return {
@@ -151,7 +339,13 @@ export const ArmySlice = createSlice({
       ];
       let newUnit = { ...action.payload.newUnit };
 
-      currentUnits = AddUnitToUnitList(newUnit, currentUnits, state);
+      currentUnits = AddUnitToUnitList(
+        newUnit,
+        currentUnits,
+        state,
+        action.payload.armyId,
+        action.payload.modelCount
+      );
 
       return {
         ...state,
@@ -165,17 +359,43 @@ export const ArmySlice = createSlice({
       };
     },
     addModelToUnit: (state, action) => {
-      return state;
+      const { armyId, unitId } = action.payload;
+      const army = state.armys.find((currentArmy) => currentArmy.armyId === armyId);
+      const unit = army && army.units.find((currentUnit) => currentUnit.unitId === unitId);
+      if (!unit || unit.models.length >= unit.maxModels) return;
+      unit.models.push(createAddedModel(state, armyId, unit));
     },
     removeModelFromUnit: (state, action) => {
-      return state;
+      const { armyId, unitId, modelId } = action.payload;
+      const army = state.armys.find((currentArmy) => currentArmy.armyId === armyId);
+      const unit = army && army.units.find((currentUnit) => currentUnit.unitId === unitId);
+      if (!unit) return;
+      unit.models = unit.models.filter((model) => model.modelId !== modelId);
+      if (unit.models.length === 0) {
+        army.units = army.units.filter((currentUnit) => currentUnit.unitId !== unitId);
+      }
     },
     removeUnitFromArmy: (state, action) => {
-      return state;
+      const { armyId, unitId } = action.payload;
+      const army = state.armys.find((currentArmy) => currentArmy.armyId === armyId);
+      if (army) {
+        army.units = army.units.filter((unit) => unit.unitId !== unitId);
+      }
+    },
+    resizeUnit: (state, action) => {
+      const { armyId, unitId, modelCount } = action.payload;
+      const army = state.armys.find((currentArmy) => currentArmy.armyId === armyId);
+      const unit = army && army.units.find((currentUnit) => currentUnit.unitId === unitId);
+      if (!unit) return;
+      const count = Math.max(1, Math.min(unit.maxModels, modelCount));
+      while (unit.models.length < count) {
+        unit.models.push(createAddedModel(state, armyId, unit));
+      }
+      unit.models = unit.models.slice(0, count);
     },
     selectModel: (state, action) => {
       const { armyId, unitId, modelId } = action.payload;
-      let modelX, modelY, modelBaseHeight, modelBaseWidth, modelMovement;
+      let selectedModel;
       let returnObj = {
         ...state,
         armys: state.armys.map((army) => {
@@ -191,11 +411,7 @@ export const ArmySlice = createSlice({
                     models: unit.models.map((model) => {
                       // Find the target model and toggle its isSelected property
                       if (model.modelId === modelId) {
-                        modelX = model.X;
-                        modelY = model.Y;
-                        modelBaseHeight = model.baseHeight;
-                        modelBaseWidth = model.baseWidth;
-                        modelMovement = model.movement;
+                        selectedModel = model;
                         return {
                           ...model,
                           isSelected: !model.isSelected
@@ -239,85 +455,35 @@ export const ArmySlice = createSlice({
           }
         })
       };
-      returnObj = {
-        ...returnObj,
-        lastSelectedModelData: {
-          ...state.lastSelectedModelData,
-          X: modelX,
-          Y: modelY,
-          baseHeight: modelBaseHeight,
-          baseWidth: modelBaseWidth,
-          movement: modelMovement
-        }
-      };
+      if (selectedModel) {
+        returnObj.lastSelectedModelData = getLastSelectedModelData(selectedModel);
+      }
       return returnObj;
     },
-    // selectUnit: (state, action) => {
-    //   const { armyId, unitId } = action.payload;
-    //   let modelX, modelY;
-    //   let returnObj = {
-    //     ...state,
-    //     armys: state.armys.map((army) => {
-    //       // Find the target army
-    //       if (army.armyId === armyId) {
-    //         return {
-    //           ...army,
-    //           units: army.units.map((unit) => {
-    //             // Find the target unit
-    //             if (unit.unitId === unitId) {
-    //               return {
-    //                 ...unit,
-    //                 models: unit.models.map((model) => {
-    //                   modelX = model.X;
-    //                   modelY = model.Y;
-    //                   return {
-    //                     ...model,
-    //                     isSelected: !model.isSelected // Toggle isSelected for all models in the unit
-    //                   };
-    //                 })
-    //               };
-    //             }
-    //             return unit;
-    //           })
-    //         };
-    //       }
-    //       return army;
-    //     })
-    //   };
-    //   returnObj = {
-    //     ...returnObj,
-    //     lastSelectedModelData: {
-    //       ...state.lastSelectedModelData,
-    //       X: modelX,
-    //       Y: modelY
-    //     }
-    //   };
-    //   return returnObj;
-    // },
+    selectUnit: (state, action) => {
+      const { armyId, unitId } = action.payload;
+      const unit = state.armys
+        .find((army) => army.armyId === armyId)
+        ?.units.find((currentUnit) => currentUnit.unitId === unitId);
+      if (!unit) return;
+      const selected = !unit.models.every((model) => model.isSelected);
+      state.armys = setSelectedModels(state.armys, armyId, unitId, selected);
+      if (selected && unit.models[0]) {
+        state.lastSelectedModelData = getLastSelectedModelData(unit.models[0]);
+      }
+    },
     moveSelectedModels: (state, action) => {
-      const { X, Y } = action.payload;
-      return {
-        ...state,
-        armys: state.armys.map((army) => {
-          return {
-            ...army,
-            units: army.units.map((unit) => {
-              return {
-                ...unit,
-                models: unit.models.map((model) => {
-                  if (model.isSelected)
-                    return {
-                      ...model,
-                      X: X,
-                      Y: Y
-                    };
-                  return model;
-                })
-              };
-            })
-          };
-        })
-      };
+      const { deltaX, deltaY } = action.payload;
+      state.armys.forEach((army) =>
+        army.units.forEach((unit) =>
+          unit.models.forEach((model) => {
+            if (model.isSelected) {
+              model.X += deltaX;
+              model.Y += deltaY;
+            }
+          })
+        )
+      );
     }
   }
 });
@@ -325,6 +491,8 @@ export const ArmySlice = createSlice({
 export const {
   loadFactionData,
   loadModelData,
+  loadUnitSizeData,
+  failUnitSizeData,
   importFromNewRecruit,
   selectFaction,
   addUnitToArmy,
@@ -332,12 +500,18 @@ export const {
   removeModelFromUnit,
   removeUnitFromArmy,
   selectModel,
-  //selectUnit,
+  selectUnit,
+  resizeUnit,
   moveSelectedModels
 } = ArmySlice.actions;
 
 export const selectFactionData = (state) => state.ArmyReducer.factionData;
 export const selectModelData = (state) => state.ArmyReducer.modelData;
+export const selectUnitMaxSizes = (state) => state.ArmyReducer.unitMaxSizes;
+export const selectUnitSizeDataStatus = (state) =>
+  state.ArmyReducer.unitSizeDataStatus;
+export const selectUnitSizeDataError = (state) =>
+  state.ArmyReducer.unitSizeDataError;
 export const selectArmys = (state) => state.ArmyReducer.armys;
 export const selectLastSelectedModelData = (state) =>
   state.ArmyReducer.lastSelectedModelData;
