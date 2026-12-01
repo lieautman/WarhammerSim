@@ -126,6 +126,23 @@ describe("army model base sizes", () => {
       );
       expect(state.armys[0].units).toHaveLength(0);
     });
+
+    it("keeps an already-selected single-model unit selected when starting a move", () => {
+      let state = ArmyReducer(
+        loadBoyz(),
+        addUnitToArmy({
+          armyId: 0,
+          newUnit: createUnit("Boyz")
+        })
+      );
+      state = ArmyReducer(state, selectUnit({ armyId: 0, unitId: 0 }));
+      state = ArmyReducer(
+        state,
+        selectUnit({ armyId: 0, unitId: 0, selected: true })
+      );
+
+      expect(state.armys[0].units[0].models[0].isSelected).toBe(true);
+    });
   });
 
   it("keeps the army unit list intact when a model has no matching data", () => {

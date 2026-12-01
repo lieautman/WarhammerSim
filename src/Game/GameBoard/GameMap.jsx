@@ -155,7 +155,8 @@ function GameMap({ zoom }) {
       <svg
         style={{
           position: "absolute",
-          zIndex: 2
+          zIndex: 2,
+          pointerEvents: "none"
         }}
         width={`${44 * 10 * zoom}px`}
         height={`${70 * 10 * zoom}px`}

@@ -466,7 +466,9 @@ export const ArmySlice = createSlice({
         .find((army) => army.armyId === armyId)
         ?.units.find((currentUnit) => currentUnit.unitId === unitId);
       if (!unit) return;
-      const selected = !unit.models.every((model) => model.isSelected);
+      const selected =
+        action.payload.selected ??
+        !unit.models.every((model) => model.isSelected);
       state.armys = setSelectedModels(state.armys, armyId, unitId, selected);
       if (selected && unit.models[0]) {
         state.lastSelectedModelData = getLastSelectedModelData(unit.models[0]);

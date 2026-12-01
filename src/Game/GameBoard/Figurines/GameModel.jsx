@@ -141,7 +141,7 @@ function GameModel({
         onClick={(event) => {
           event.stopPropagation();
           if (event.ctrlKey && event.shiftKey) {
-            dispatch(selectUnit({ armyId, unitId }));
+            dispatch(selectUnit({ armyId, unitId, selected: true }));
             startModelMove(event, unitAnchor);
           } else if (event.ctrlKey) {
             if (!isSelected) {
@@ -156,13 +156,6 @@ function GameModel({
             });
           } else if (!isSelected) {
             dispatch(selectModel({ armyId, unitId, modelId }));
-            startModelMove(event, {
-              X,
-              Y,
-              baseWidth,
-              baseHeight,
-              movement
-            });
           } else {
             setIsMovingModels(false);
             dispatch(selectModel({ armyId, unitId, modelId }));
