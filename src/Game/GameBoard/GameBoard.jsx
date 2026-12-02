@@ -7,6 +7,7 @@ import {
   resetMapCoordinates,
   selectMap
 } from "../GameState/MapSlice";
+import { FINISH_MODEL_MOVE } from "../GameState/GameHistory";
 import { Button } from "@mui/material";
 
 function GameBoard() {
@@ -25,7 +26,7 @@ function GameBoard() {
         flex: 1,
         minWidth: 0,
         height: "100vh",
-        backgroundColor: "rgb(120, 120, 120)",
+        backgroundColor: "#101214",
         overflow: "hidden"
       }}
       onWheel={(event) => {
@@ -43,6 +44,7 @@ function GameBoard() {
         event.preventDefault();
         setIsMovingMap(false);
         setEndMouseOffset({ X: map.X, Y: map.Y });
+        dispatch({ type: FINISH_MODEL_MOVE });
         event.stopPropagation();
       }}
       onMouseMove={(event) => {
@@ -61,6 +63,7 @@ function GameBoard() {
         event.preventDefault();
         setIsMovingMap(false);
         setEndMouseOffset({ X: map.X, Y: map.Y });
+        dispatch({ type: FINISH_MODEL_MOVE });
         event.stopPropagation();
       }}
     >

@@ -63,7 +63,8 @@ function GameMap({ zoom }) {
         position: "relative",
         left: `${map.X}px`,
         top: `${map.Y}px`,
-        background: `linear-gradient( rgb(195, 195, 195) 0,  rgb(195, 195, 195) 8.33%, black 8.33%, black 91.67%,  rgb(195, 195, 195) 91.67%,  rgb(195, 195, 195) 100%)`
+        background:
+          "linear-gradient(#252321 0, #252321 8.33%, #41413a 8.33%, #41413a 91.67%, #252321 91.67%, #252321 100%)"
       }}
       onMouseMove={(event) => {
         if (event.ctrlKey && isMovingModels) {
@@ -163,7 +164,7 @@ function GameMap({ zoom }) {
       >
         <text
           style={{
-            fill: "red",
+            fill: "#e7a18d",
             display: !isMovingModels ? "none" : "block"
           }}
           x={`${currentMouseCoords.X * zoom}px`}
@@ -204,8 +205,8 @@ function GameMap({ zoom }) {
                 Math.pow(currentMouseCoords.Y - lastSelectedModelData.Y, 2)
             ) /
               10
-              ? "yellow"
-              : "red"
+              ? "#d1ab69"
+              : "#cb735e"
           }
           strokeWidth="4"
         />

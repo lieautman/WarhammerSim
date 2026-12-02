@@ -1,35 +1,61 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LeftOptionsContainer from "./LeftOptions/LeftOptionsContainer";
 import RightOptionsContainer from "./RightOptions/RightOptionsContainer";
 import Game from "./Game/Game";
+import GameMenu from "./Game/GameMenu";
+import { FINISH_MODEL_MOVE } from "./Game/GameState/GameHistory";
+import { useDispatch } from "react-redux";
 
 function App() {
+  const dispatch = useDispatch();
   const [leftWidth, setLeftWidth] = useState(() => window.innerWidth * 0.2);
   const [rightWidth, setRightWidth] = useState(() => window.innerWidth * 0.2);
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key !== "Escape" || menuOpen) return;
+      event.preventDefault();
+      dispatch({ type: FINISH_MODEL_MOVE });
+      setMenuOpen(true);
+    };
+
+    window.addEventListener("keydown", handleEscape, true);
+    return () => window.removeEventListener("keydown", handleEscape, true);
+  }, [dispatch, menuOpen]);
 
   return (
-    <div className="app-shell">
-      <LeftOptionsContainer
-        width={leftWidth}
-        collapsed={leftCollapsed}
-        onToggle={() => setLeftCollapsed(!leftCollapsed)}
-      />
-      {!leftCollapsed && (
-        <ResizeHandle width={leftWidth} setWidth={setLeftWidth} side="left" />
-      )}
-      <main className="game-area">
-        <Game />
-      </main>
-      {!rightCollapsed && (
-        <ResizeHandle width={rightWidth} setWidth={setRightWidth} side="right" />
-      )}
-      <RightOptionsContainer
-        width={rightWidth}
-        collapsed={rightCollapsed}
-        onToggle={() => setRightCollapsed(!rightCollapsed)}
-      />
+    <div className="app-root">
+      <div className={`app-scene${menuOpen ? " blurred" : ""}`}>
+        <div className="app-shell">
+          <LeftOptionsContainer
+            width={leftWidth}
+            collapsed={leftCollapsed}
+            onToggle={() => setLeftCollapsed(!leftCollapsed)}
+          />
+          {!leftCollapsed && (
+            <ResizeHandle width={leftWidth} setWidth={setLeftWidth} side="left" />
+          )}
+          <main className="game-area">
+            <Game />
+          </main>
+          {!rightCollapsed && (
+            <ResizeHandle
+              width={rightWidth}
+              setWidth={setRightWidth}
+              side="right"
+            />
+          )}
+          <RightOptionsContainer
+            width={rightWidth}
+            collapsed={rightCollapsed}
+            onToggle={() => setRightCollapsed(!rightCollapsed)}
+          />
+        </div>
+      </div>
+      {menuOpen && <GameMenu onClose={() => setMenuOpen(false)} />}
     </div>
   );
 }
