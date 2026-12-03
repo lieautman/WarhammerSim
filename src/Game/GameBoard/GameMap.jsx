@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectMap } from "../GameState/MapSlice";
 import { selectBuildings } from "../GameState/BuildingSlice";
 import {
-  selectLastSelectedModelData,
   selectArmys,
   moveSelectedModels,
   removeModelFromUnit
@@ -14,13 +13,12 @@ function GameMap({ zoom }) {
   const armys = useSelector(selectArmys);
   const buildings = useSelector(selectBuildings);
   const map = useSelector(selectMap);
-  const lastSelectedModelData = useSelector(selectLastSelectedModelData);
   //model movement
   const [isMovingModels, setIsMovingModels] = useState(false);
-  const [startMouseOffset, setStartMouseOffset] = useState({ X: 0, Y: 0 });
   const [currentMouseCoords, setCurrentMouseCoords] = useState({ X: 0, Y: 0 }); //can add model width to both numbers to draw line from center
+  const [moveAnchor, setMoveAnchor] = useState(null);
   const [hoveredModel, setHoveredModel] = useState(null);
-  const lastMouseOffset = useRef({ X: 0, Y: 0 });
+  const dragStart = useRef(null);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -48,11 +46,24 @@ function GameMap({ zoom }) {
   }, [dispatch, hoveredModel]);
 
   const startModelMove = (event, anchorModel) => {
-    const offset = { X: event.clientX, Y: event.clientY };
-    setStartMouseOffset(offset);
-    lastMouseOffset.current = offset;
+    dragStart.current = {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      lastDeltaX: 0,
+      lastDeltaY: 0,
+      snapOnStart: event.ctrlKey,
+      axis: null,
+      anchorX: anchorModel.X,
+      anchorY: anchorModel.Y
+    };
+    setMoveAnchor(anchorModel);
     setCurrentMouseCoords({ X: anchorModel.X, Y: anchorModel.Y });
     setIsMovingModels(true);
+  };
+
+  const finishModelMove = () => {
+    dragStart.current = null;
+    setIsMovingModels(false);
   };
 
   return (
@@ -67,32 +78,53 @@ function GameMap({ zoom }) {
           "linear-gradient(#252321 0, #252321 8.33%, #41413a 8.33%, #41413a 91.67%, #252321 91.67%, #252321 100%)"
       }}
       onMouseMove={(event) => {
-        if (event.ctrlKey && isMovingModels) {
+        const start = dragStart.current;
+        if (start && isMovingModels) {
           event.preventDefault();
-          const deltaX =
-            (event.clientX - lastMouseOffset.current.X) / zoom;
-          const deltaY =
-            (event.clientY - lastMouseOffset.current.Y) / zoom;
+          const movementX = (event.clientX - start.clientX) / zoom;
+          const movementY = (event.clientY - start.clientY) / zoom;
+          if (event.ctrlKey) start.snapOnStart = true;
+          const shouldSnap = start.snapOnStart;
+          let targetDeltaX = movementX;
+          let targetDeltaY = movementY;
+          if (shouldSnap) {
+            if (
+              !start.axis &&
+              Math.hypot(movementX, movementY) >= 1
+            ) {
+              start.axis =
+                Math.abs(movementX) >= Math.abs(movementY) ? "x" : "y";
+            }
+
+            if (start.axis === "x") {
+              targetDeltaX =
+                Math.round(start.anchorX + movementX) - start.anchorX;
+              targetDeltaY = 0;
+            } else if (start.axis === "y") {
+              targetDeltaX = 0;
+              targetDeltaY =
+                Math.round(start.anchorY + movementY) - start.anchorY;
+            } else {
+              targetDeltaX = 0;
+              targetDeltaY = 0;
+            }
+          }
+          const deltaX = targetDeltaX - start.lastDeltaX;
+          const deltaY = targetDeltaY - start.lastDeltaY;
           if (deltaX !== 0 || deltaY !== 0) {
             dispatch(moveSelectedModels({ deltaX, deltaY }));
           }
-          lastMouseOffset.current = {
-            X: event.clientX,
-            Y: event.clientY
-          };
+          start.lastDeltaX = targetDeltaX;
+          start.lastDeltaY = targetDeltaY;
           setCurrentMouseCoords({
-            X:
-              (event.clientX - startMouseOffset.X) / zoom +
-              lastSelectedModelData.X,
-            Y:
-              (event.clientY - startMouseOffset.Y) / zoom +
-              lastSelectedModelData.Y
+            X: targetDeltaX + start.anchorX,
+            Y: targetDeltaY + start.anchorY
           });
           event.stopPropagation();
-        } else if (!event.ctrlKey) {
-          setIsMovingModels(false);
         }
       }}
+      onMouseUp={finishModelMove}
+      onMouseLeave={finishModelMove}
     >
       {armys[0].units.map((unit) =>
         unit.models.map((model) => (
@@ -171,38 +203,38 @@ function GameMap({ zoom }) {
           y={`${currentMouseCoords.Y * zoom}px`}
         >
           {Math.sqrt(
-            Math.pow(currentMouseCoords.X - lastSelectedModelData.X, 2) +
-              Math.pow(currentMouseCoords.Y - lastSelectedModelData.Y, 2)
+            Math.pow(currentMouseCoords.X - (moveAnchor?.X ?? 0), 2) +
+              Math.pow(currentMouseCoords.Y - (moveAnchor?.Y ?? 0), 2)
           ) / 10}
           '
         </text>
         <line
           style={{ display: !isMovingModels ? "none" : "block" }}
           x1={`${
-            (lastSelectedModelData.X +
-              (lastSelectedModelData.baseWidth / 2) * 10) *
+            ((moveAnchor?.X ?? 0) +
+              ((moveAnchor?.baseWidth ?? 0) / 2) * 10) *
             zoom
           }px`}
           y1={`${
-            (lastSelectedModelData.Y +
-              (lastSelectedModelData.baseHeight / 2) * 10) *
+            ((moveAnchor?.Y ?? 0) +
+              ((moveAnchor?.baseHeight ?? 0) / 2) * 10) *
             zoom
           }px`}
           x2={`${
             (currentMouseCoords.X +
-              (lastSelectedModelData.baseWidth / 2) * 10) *
+              ((moveAnchor?.baseWidth ?? 0) / 2) * 10) *
             zoom
           }px`}
           y2={`${
             (currentMouseCoords.Y +
-              (lastSelectedModelData.baseHeight / 2) * 10) *
+              ((moveAnchor?.baseHeight ?? 0) / 2) * 10) *
             zoom
           }px`}
           stroke={
-            lastSelectedModelData.movement >
+            (moveAnchor?.movement ?? 0) >
             Math.sqrt(
-              Math.pow(currentMouseCoords.X - lastSelectedModelData.X, 2) +
-                Math.pow(currentMouseCoords.Y - lastSelectedModelData.Y, 2)
+              Math.pow(currentMouseCoords.X - (moveAnchor?.X ?? 0), 2) +
+                Math.pow(currentMouseCoords.Y - (moveAnchor?.Y ?? 0), 2)
             ) /
               10
               ? "#d1ab69"

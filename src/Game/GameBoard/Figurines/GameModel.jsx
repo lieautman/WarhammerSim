@@ -136,9 +136,8 @@ function GameModel({
           zIndex: 1
         }}
         onMouseDown={(event) => {
-          event.stopPropagation();
-        }}
-        onClick={(event) => {
+          if (event.button !== 0) return;
+          event.preventDefault();
           event.stopPropagation();
           if (event.ctrlKey && event.shiftKey) {
             dispatch(selectUnit({ armyId, unitId, selected: true }));
@@ -154,11 +153,17 @@ function GameModel({
               baseHeight,
               movement
             });
-          } else if (!isSelected) {
-            dispatch(selectModel({ armyId, unitId, modelId }));
           } else {
-            setIsMovingModels(false);
-            dispatch(selectModel({ armyId, unitId, modelId }));
+            if (!isSelected) {
+              dispatch(selectModel({ armyId, unitId, modelId }));
+            }
+            startModelMove(event, {
+              X,
+              Y,
+              baseWidth,
+              baseHeight,
+              movement
+            });
           }
         }}
         onMouseEnter={() => setHoveredModel({ armyId, unitId, modelId })}
