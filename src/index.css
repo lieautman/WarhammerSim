@@ -253,6 +253,17 @@ body {
   background: rgba(188, 94, 72, 0.15);
 }
 
+.game-session-file {
+  display: none;
+}
+
+.game-session-message {
+  margin: 14px 0 0;
+  color: #d1ab69;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
 .game-menu-back {
   min-height: auto;
   margin-bottom: 20px;

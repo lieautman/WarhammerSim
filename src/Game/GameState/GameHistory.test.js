@@ -35,4 +35,33 @@ describe("game history", () => {
       activeBranchId
     ]);
   });
+
+  it("replaces a session timeline and assigns later actions new ids", () => {
+    const history = createGameHistory({ version: 0 });
+    const importedHistory = {
+      currentId: 4,
+      nodes: [
+        {
+          id: 0,
+          parentId: null,
+          label: "Game started",
+          timestamp: 1,
+          snapshot: { version: 0 }
+        },
+        {
+          id: 4,
+          parentId: 0,
+          label: "Imported action",
+          timestamp: 2,
+          snapshot: { version: 1 }
+        }
+      ]
+    };
+
+    history.replace(importedHistory);
+    history.record(addBuilding({}), { version: 2 });
+
+    expect(history.getSnapshot().currentId).toBe(5);
+    expect(history.getSnapshot().nodes[1].label).toBe("Imported action");
+  });
 });

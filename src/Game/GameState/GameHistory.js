@@ -19,6 +19,7 @@ import { resetMapCoordinates } from "./MapSlice";
 export const RESTORE_GAME_STATE = "gameHistory/restore";
 export const RESTART_GAME = "game/restart";
 export const FINISH_MODEL_MOVE = "gameHistory/finishModelMove";
+export const IMPORT_GAME_SESSION = "gameHistory/importSession";
 
 const trackedActions = new Map([
   [selectFaction.type, (payload) => `Choose faction for Army ${payload.armyId + 1}`],
@@ -109,6 +110,15 @@ export function createGameHistory(initialSnapshot) {
       publish();
       return true;
     },
+    replace: (historySnapshot) => {
+      moveInProgress = false;
+      state = {
+        nodes: historySnapshot.nodes,
+        currentId: historySnapshot.currentId
+      };
+      nextId = state.nodes.reduce((maxId, node) => Math.max(maxId, node.id), 0) + 1;
+      publish();
+    },
     restore: (nodeId, dispatch) => {
       const node = findNode(nodeId);
       if (!node) return false;
@@ -151,6 +161,11 @@ export const createGameHistoryMiddleware = (history) => (store) => (next) => (
   if (action.type === FINISH_MODEL_MOVE) {
     history.finishMove();
     return next(action);
+  }
+  if (action.type === IMPORT_GAME_SESSION) {
+    const result = next(action);
+    history.replace(action.payload.history);
+    return result;
   }
   if (action.type === RESTORE_GAME_STATE) {
     const result = next(action);

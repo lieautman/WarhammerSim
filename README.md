@@ -32,6 +32,12 @@ Ctrl+Shift+click a model to select its whole unit. Hold Ctrl and move the mouse
 to move selected models together. Hover a model and press Delete to remove it;
 removing a unit's last model removes that unit.
 
+## Game sessions
+
+The current game and its history are automatically saved in this browser. Use
+the game menu's **Export session** and **Import session** options to back up or
+move a session as a JSON file.
+
 ## Tests
 
 Run `npm test` to start the Vitest test runner.
