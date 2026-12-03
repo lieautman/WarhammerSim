@@ -53,6 +53,8 @@ describe("game sessions", () => {
     const restored = validateGameSession(JSON.parse(JSON.stringify(session)));
 
     expect(restored.state.MapReducer).toEqual(gameState.MapReducer);
+    expect(restored.state.ArmyReducer.edition).toBe("10th");
+    expect(restored.state.ArmyReducer.tableSize).toBe("44x60");
     expect(restored.state.ArmyReducer.armys).toEqual(gameState.ArmyReducer.armys);
     expect(restored.state.ArmyReducer).not.toHaveProperty("factionData");
     expect(restored.state.ArmyReducer).not.toHaveProperty("modelData");
@@ -68,5 +70,10 @@ describe("game sessions", () => {
     invalidSession.history.currentId = 99;
     expect(() => validateGameSession(invalidSession))
       .toThrow("no valid current");
+
+    const invalidTableSize = createGameSession(gameState, history);
+    invalidTableSize.state.ArmyReducer.tableSize = "invalid";
+    expect(() => validateGameSession(invalidTableSize))
+      .toThrow("unsupported table size");
   });
 });

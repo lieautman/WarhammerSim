@@ -7,7 +7,9 @@ import {
   removeModelFromUnit,
   removeUnitFromArmy,
   resizeUnit,
-  selectFaction
+  selectFaction,
+  setEdition,
+  setTableSize
 } from "./ArmySlice";
 import {
   addBuilding,
@@ -22,6 +24,8 @@ export const FINISH_MODEL_MOVE = "gameHistory/finishModelMove";
 export const IMPORT_GAME_SESSION = "gameHistory/importSession";
 
 const trackedActions = new Map([
+  [setEdition.type, (payload) => `Choose ${payload} edition`],
+  [setTableSize.type, (payload) => `Set table size to ${payload}`],
   [selectFaction.type, (payload) => `Choose faction for Army ${payload.armyId + 1}`],
   [importFromNewRecruit.type, (payload) => `Import army list for Army ${payload.armyId + 1}`],
   [addUnitToArmy.type, (payload) => `Add unit to Army ${payload.armyId + 1}`],

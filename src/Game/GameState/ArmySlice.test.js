@@ -6,7 +6,8 @@ import ArmyReducer, {
   moveSelectedModels,
   removeModelFromUnit,
   resizeUnit,
-  selectUnit
+  selectUnit,
+  setTableSize
 } from "./ArmySlice";
 
 const createUnit = (name) => ({
@@ -64,6 +65,28 @@ describe("army model base sizes", () => {
 
       expect(state.armys[0].units[0].models).toHaveLength(20);
       expect(state.armys[0].units[0].maxModels).toBe(20);
+    });
+
+    it("keeps added unit models within the selected table dimensions", () => {
+      let state = ArmyReducer(loadBoyz(), setTableSize("44x30"));
+      state = ArmyReducer(
+        state,
+        addUnitToArmy({
+          armyId: 0,
+          newUnit: createUnit("Boyz"),
+          modelCount: 20
+        })
+      );
+
+      const models = state.armys[0].units[0].models;
+      expect(models).toHaveLength(20);
+      expect(
+        models.every(
+          (model) =>
+            model.X + model.baseWidth * 10 <= 44 * 10 &&
+            model.Y + model.baseHeight * 10 <= 30 * 10
+        )
+      ).toBe(true);
     });
 
     it("places new models inward when the space to the right is occupied", () => {

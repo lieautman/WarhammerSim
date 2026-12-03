@@ -1,61 +1,55 @@
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import GameBoard from "./GameBoard/GameBoard";
 import {
-  loadFactionData,
-  loadModelData,
-  loadUnitSizeData,
-  failUnitSizeData
+  beginEditionCatalogLoad,
+  failEditionCatalogLoad,
+  loadEditionCatalogs,
+  selectEdition
 } from "./GameState/ArmySlice";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 function Game() {
   const dispatch = useDispatch();
-  const [modelDataLoaded, setModelDataLoaded] = useState(false);
-  const [factionDataLoaded, setFactionDataLoaded] = useState(false);
-  const [unitSizeDataLoaded, setUnitSizeDataLoaded] = useState(false);
-
-  //loadFactionData
-  useEffect(() => {
-    if (!factionDataLoaded) {
-      fetch("./factionData.json")
-        .then((response) => response.json())
-        .then((json) => dispatch(loadFactionData(json)));
-      setFactionDataLoaded(true);
-    }
-  }, [dispatch, factionDataLoaded]);
-  //loadModelData
-  useEffect(() => {
-    if (!modelDataLoaded) {
-      fetch("./modelData.json")
-        .then((response) => response.json())
-        .then((json) => dispatch(loadModelData(json)));
-      setModelDataLoaded(true);
-    }
-  }, [dispatch, modelDataLoaded]);
+  const edition = useSelector(selectEdition);
 
   useEffect(() => {
-    if (!unitSizeDataLoaded) {
-      fetch("./unitSizeData.json")
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(
-              `Failed to load unit-size data (HTTP ${response.status}).`
-            );
-          }
-          return response.json();
-        })
-        .then((json) => dispatch(loadUnitSizeData(json)))
-        .catch((error) => {
-          console.error("Failed to load unit-size data.", error);
-          dispatch(
-            failUnitSizeData(
-              error instanceof Error ? error.message : "Unknown loading error"
-            )
-          );
-        });
-      setUnitSizeDataLoaded(true);
-    }
-  }, [dispatch, unitSizeDataLoaded]);
+    let isCurrentEdition = true;
+    dispatch(beginEditionCatalogLoad());
+
+    const fetchEditionData = async (fileName) => {
+      const response = await fetch(`./${edition}/${fileName}.json`);
+      if (!response.ok) {
+        throw new Error(
+          `Failed to load ${edition} ${fileName} data (HTTP ${response.status}).`
+        );
+      }
+      return response.json();
+    };
+
+    Promise.all([
+      fetchEditionData("factionData"),
+      fetchEditionData("modelData"),
+      fetchEditionData("unitSizeData")
+    ])
+      .then(([factions, models, unitSizes]) => {
+        if (isCurrentEdition) {
+          dispatch(loadEditionCatalogs({ factions, models, unitSizes }));
+        }
+      })
+      .catch((error) => {
+        if (!isCurrentEdition) return;
+        console.error(`Failed to load ${edition} edition catalogs.`, error);
+        dispatch(
+          failEditionCatalogLoad(
+            error instanceof Error ? error.message : "Unknown loading error"
+          )
+        );
+      });
+
+    return () => {
+      isCurrentEdition = false;
+    };
+  }, [dispatch, edition]);
 
   return <GameBoard />;
 }

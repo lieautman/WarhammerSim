@@ -45,7 +45,9 @@ const rootReducer = (state, action) => {
         modelData: state.ArmyReducer.modelData,
         unitMaxSizes: state.ArmyReducer.unitMaxSizes,
         unitSizeDataStatus: state.ArmyReducer.unitSizeDataStatus,
-        unitSizeDataError: state.ArmyReducer.unitSizeDataError
+        unitSizeDataError: state.ArmyReducer.unitSizeDataError,
+        catalogDataStatus: state.ArmyReducer.catalogDataStatus,
+        catalogDataError: state.ArmyReducer.catalogDataError
       }
     };
   }
@@ -60,7 +62,9 @@ const rootReducer = (state, action) => {
         modelData: state.ArmyReducer.modelData,
         unitMaxSizes: state.ArmyReducer.unitMaxSizes,
         unitSizeDataStatus: state.ArmyReducer.unitSizeDataStatus,
-        unitSizeDataError: state.ArmyReducer.unitSizeDataError
+        unitSizeDataError: state.ArmyReducer.unitSizeDataError,
+        catalogDataStatus: state.ArmyReducer.catalogDataStatus,
+        catalogDataError: state.ArmyReducer.catalogDataError
       }
     };
   }

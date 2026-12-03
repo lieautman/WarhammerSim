@@ -1,10 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
+  edition: "10th",
+  tableSize: "44x60",
   factionData: [],
   modelData: [],
   unitMaxSizes: {},
   unitSizeDataStatus: "loading",
+  catalogDataStatus: "loading",
+  catalogDataError: null,
   lastSelectedModelData: {
     X: 0,
     Y: 0,
@@ -27,6 +31,27 @@ const initialState = {
     }
   ]
 };
+export const EDITIONS = [
+  { id: "10th", label: "10th Edition" },
+  { id: "11th", label: "11th Edition" }
+];
+export const TABLE_SIZES = [
+  {
+    id: "44x30",
+    label: "44 × 30 in — Combat Patrol / Incursion",
+    width: 44,
+    height: 30
+  },
+  { id: "44x60", label: "44 × 60 in — Strike Force", width: 44, height: 60 },
+  { id: "44x90", label: "44 × 90 in — Onslaught", width: 44, height: 90 }
+];
+
+export const getTableDimensions = (tableSize) => {
+  const selectedSize =
+    TABLE_SIZES.find((size) => size.id === tableSize) || TABLE_SIZES[1];
+  return { width: selectedSize.width, height: selectedSize.height };
+};
+
 const parseBaseSize = (baseSize) => {
   const dimensions = baseSize?.match(
     /^\s*(\d+(?:\.\d+)?)\s*(?:[x×]\s*(\d+(?:\.\d+)?)\s*)?mm\b/i
@@ -40,8 +65,6 @@ const parseBaseSize = (baseSize) => {
   return { width, height };
 };
 
-const boardWidth = 44 * 10;
-const boardHeight = 70 * 10;
 const modelGap = 5;
 
 const getNextModelId = (models) =>
@@ -62,6 +85,8 @@ const findModelPosition = ({
   baseHeight,
   armyId,
   occupiedModels,
+  boardWidth,
+  boardHeight,
   fallbackX = anchor.X
 }) => {
   const width = baseWidth * 10;
@@ -112,6 +137,9 @@ const createModel = (name, modelId, baseWidth, baseHeight, movement, position) =
 });
 
 const AddUnitToUnitList = (newUnit, unitList, state, armyId, modelCount = 1) => {
+  const boardDimensions = getTableDimensions(state.tableSize);
+  const boardWidth = boardDimensions.width * 10;
+  const boardHeight = boardDimensions.height * 10;
   const modelName = newUnit.models[0].name;
   const newUnitModelDataEntry = state.modelData.find(
     (model) => model.name.toUpperCase() === modelName.toUpperCase()
@@ -169,6 +197,8 @@ const AddUnitToUnitList = (newUnit, unitList, state, armyId, modelCount = 1) => 
             baseHeight: baseDimensions.height,
             armyId,
             occupiedModels,
+            boardWidth,
+            boardHeight,
             fallbackX: anchor.X
           })
         : findModelPosition({
@@ -176,7 +206,9 @@ const AddUnitToUnitList = (newUnit, unitList, state, armyId, modelCount = 1) => 
             baseWidth: baseDimensions.width,
             baseHeight: baseDimensions.height,
             armyId,
-            occupiedModels: [...occupiedModels, ...unitModels]
+            occupiedModels: [...occupiedModels, ...unitModels],
+            boardWidth,
+            boardHeight
           });
     const model = createModel(
       modelName,
@@ -199,6 +231,7 @@ const AddUnitToUnitList = (newUnit, unitList, state, armyId, modelCount = 1) => 
 };
 
 const createAddedModel = (state, armyId, unit) => {
+  const boardDimensions = getTableDimensions(state.tableSize);
   const lastModel = unit.models[unit.models.length - 1];
   const occupiedModels = state.armys.flatMap((army) =>
     army.units.flatMap((currentUnit) =>
@@ -212,7 +245,9 @@ const createAddedModel = (state, armyId, unit) => {
     baseWidth: lastModel.baseWidth,
     baseHeight: lastModel.baseHeight,
     armyId,
-    occupiedModels: [...occupiedModels, ...unit.models]
+    occupiedModels: [...occupiedModels, ...unit.models],
+    boardWidth: boardDimensions.width * 10,
+    boardHeight: boardDimensions.height * 10
   });
   return createModel(
     lastModel.name,
@@ -251,6 +286,39 @@ export const ArmySlice = createSlice({
   name: "ArmyState",
   initialState,
   reducers: {
+    setEdition: (state, action) => {
+      state.edition = action.payload;
+    },
+    setTableSize: (state, action) => {
+      state.tableSize = action.payload;
+    },
+    beginEditionCatalogLoad: (state) => {
+      state.factionData = [];
+      state.modelData = [];
+      state.unitMaxSizes = {};
+      state.unitSizeDataStatus = "loading";
+      state.unitSizeDataError = null;
+      state.catalogDataStatus = "loading";
+      state.catalogDataError = null;
+    },
+    loadEditionCatalogs: (state, action) => {
+      state.factionData = action.payload.factions;
+      state.modelData = action.payload.models;
+      state.unitMaxSizes = action.payload.unitSizes;
+      state.unitSizeDataStatus = "loaded";
+      state.unitSizeDataError = null;
+      state.catalogDataStatus = "loaded";
+      state.catalogDataError = null;
+    },
+    failEditionCatalogLoad: (state, action) => {
+      state.factionData = [];
+      state.modelData = [];
+      state.unitMaxSizes = {};
+      state.unitSizeDataStatus = "error";
+      state.unitSizeDataError = action.payload;
+      state.catalogDataStatus = "error";
+      state.catalogDataError = action.payload;
+    },
     loadFactionData: (state, action) => {
       return { ...state, factionData: action.payload };
     },
@@ -495,6 +563,11 @@ export const {
   loadModelData,
   loadUnitSizeData,
   failUnitSizeData,
+  setEdition,
+  setTableSize,
+  beginEditionCatalogLoad,
+  loadEditionCatalogs,
+  failEditionCatalogLoad,
   importFromNewRecruit,
   selectFaction,
   addUnitToArmy,
@@ -508,6 +581,12 @@ export const {
 } = ArmySlice.actions;
 
 export const selectFactionData = (state) => state.ArmyReducer.factionData;
+export const selectEdition = (state) => state.ArmyReducer.edition;
+export const selectTableSize = (state) => state.ArmyReducer.tableSize;
+export const selectCatalogDataStatus = (state) =>
+  state.ArmyReducer.catalogDataStatus;
+export const selectCatalogDataError = (state) =>
+  state.ArmyReducer.catalogDataError;
 export const selectModelData = (state) => state.ArmyReducer.modelData;
 export const selectUnitMaxSizes = (state) => state.ArmyReducer.unitMaxSizes;
 export const selectUnitSizeDataStatus = (state) =>

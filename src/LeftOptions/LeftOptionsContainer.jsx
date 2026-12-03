@@ -1,6 +1,7 @@
 import BuildingSOptions from "./BuildingsOptions/BuildingsOptions";
 import FactionPickerArmy1 from "./FactionPicker/FactionPickerArmy1";
 import FactionPickerArmy2 from "./FactionPicker/FactionPickerArmy2";
+import GameSettings from "./GameSettings";
 
 function LeftOptionsContainer({ width, collapsed, onToggle }) {
   return (
@@ -19,6 +20,7 @@ function LeftOptionsContainer({ width, collapsed, onToggle }) {
         </button>
       </div>
       <div className="panel-content" hidden={collapsed}>
+        <GameSettings />
         <BuildingSOptions />
         <FactionPickerArmy1 />
         <FactionPickerArmy2 />

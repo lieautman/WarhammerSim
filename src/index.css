@@ -121,6 +121,22 @@ body {
   overflow: auto;
 }
 
+.game-settings {
+  display: grid;
+  gap: 10px;
+  padding: 8px 4px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.game-settings h2 {
+  margin: 0;
+  color: var(--color-gold);
+}
+
+.game-settings [role="status"] {
+  color: var(--color-muted);
+}
+
 .panel-content .MuiGrid2-container {
   border-bottom: 1px solid rgba(201, 165, 109, 0.09);
 }

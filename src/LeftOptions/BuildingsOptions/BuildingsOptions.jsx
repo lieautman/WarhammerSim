@@ -22,10 +22,16 @@ import {
   selectSelectedBuildingLayout
 } from "../../Game/GameState/BuildingSlice";
 import { useEffect, useState } from "react";
+import {
+  selectEdition,
+  selectTableSize
+} from "../../Game/GameState/ArmySlice";
 
 function BuildingSOptions() {
   const dispatch = useDispatch();
   const selectedLayoutId = useSelector(selectSelectedBuildingLayout);
+  const edition = useSelector(selectEdition);
+  const tableSize = useSelector(selectTableSize);
   const [buildingHeight, setBuildingHeight] = useState(10);
   const [buildingWidth, setBuildingWidth] = useState(10);
   const [buildingX, setBuildingX] = useState(50);
@@ -33,11 +39,22 @@ function BuildingSOptions() {
   const [buildingIsRuin, setBuildingIsRuin] = useState(false);
   const [tournamentLayouts, setTournamentLayouts] = useState([]);
   const [layoutLoadError, setLayoutLoadError] = useState(null);
+  const [layoutLoading, setLayoutLoading] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
 
-    fetch("./tournamentLayouts.json")
+    setTournamentLayouts([]);
+    setLayoutLoadError(null);
+    if (edition !== "11th") {
+      setLayoutLoading(false);
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    setLayoutLoading(true);
+    fetch(`./${edition}/tournamentLayouts.json`)
       .then((response) => {
         if (!response.ok)
           throw new Error(`Request failed with status ${response.status}`);
@@ -51,12 +68,17 @@ function BuildingSOptions() {
       .catch((error) => {
         console.error("Failed to load tournament layouts:", error);
         if (isMounted) setLayoutLoadError(error.message);
+      })
+      .finally(() => {
+        if (isMounted) setLayoutLoading(false);
       });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [edition]);
+
+  const layoutsMatchTableSize = tableSize === "44x60";
 
   return (
     <Accordion>
@@ -75,9 +97,13 @@ function BuildingSOptions() {
           <InputLabel id="tournament-layout-label">Layout</InputLabel>
           <Select
             labelId="tournament-layout-label"
-            value={selectedLayoutId || ""}
+            value={edition === "11th" ? selectedLayoutId || "" : ""}
             label="Layout"
-            disabled={tournamentLayouts.length === 0}
+            disabled={
+              edition !== "11th" ||
+              !layoutsMatchTableSize ||
+              tournamentLayouts.length === 0
+            }
             onChange={(event) => {
               const layout = tournamentLayouts.find(
                 (item) => item.id === event.target.value
@@ -86,9 +112,13 @@ function BuildingSOptions() {
             }}
           >
             <MenuItem value="" disabled>
-              {tournamentLayouts.length === 0
-                ? "Loading layouts..."
-                : "Choose a layout"}
+              {edition !== "11th"
+                ? "No layouts available for this edition"
+                : !layoutsMatchTableSize
+                  ? "Layouts require a 44 × 60 in table"
+                  : layoutLoading
+                    ? "Loading layouts..."
+                    : "Choose a layout"}
             </MenuItem>
             {tournamentLayouts.map((layout) => (
               <MenuItem key={layout.id} value={layout.id}>
@@ -97,17 +127,24 @@ function BuildingSOptions() {
             ))}
           </Select>
         </FormControl>
-        <Typography variant="caption" component="p" sx={{ mt: 0, mb: 1 }}>
-          11th-edition Event Companion v1.2 (August 2026), via{" "}
-          <a
-            href="https://rapidingress.com/40k-layout-reference"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Rapid Ingress
-          </a>
-          . Footprints are shown as rectangles.
-        </Typography>
+        {edition === "11th" && (
+          <Typography variant="caption" component="p" sx={{ mt: 0, mb: 1 }}>
+            11th-edition Event Companion v1.2 (August 2026), via{" "}
+            <a
+              href="https://rapidingress.com/40k-layout-reference"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Rapid Ingress
+            </a>
+            . Footprints are shown as rectangles.
+          </Typography>
+        )}
+        {edition !== "11th" && (
+          <Typography variant="caption" component="p" sx={{ mt: 0, mb: 1 }}>
+            No tournament layouts are available for this edition yet.
+          </Typography>
+        )}
         {layoutLoadError && (
           <Alert severity="error" sx={{ mb: 1 }}>
             Could not load tournament layouts: {layoutLoadError}

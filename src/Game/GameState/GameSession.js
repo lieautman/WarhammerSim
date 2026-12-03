@@ -5,6 +5,8 @@ const isObject = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const isFiniteNumber = (value) =>
   typeof value === "number" && Number.isFinite(value);
+const supportedEditions = ["10th", "11th"];
+const supportedTableSizes = ["44x30", "44x60", "44x90"];
 
 const normalizeGameState = (state) => {
   if (
@@ -20,6 +22,15 @@ const normalizeGameState = (state) => {
     state.ArmyReducer.armys.length !== 2
   ) {
     throw new Error("The session file does not contain valid game state.");
+  }
+
+  const edition = state.ArmyReducer.edition ?? "10th";
+  const tableSize = state.ArmyReducer.tableSize ?? "44x60";
+  if (!supportedEditions.includes(edition)) {
+    throw new Error("The session file contains an unsupported edition.");
+  }
+  if (!supportedTableSizes.includes(tableSize)) {
+    throw new Error("The session file contains an unsupported table size.");
   }
 
   const armys = state.ArmyReducer.armys.map((army, armyIndex) => {
@@ -80,6 +91,8 @@ const normalizeGameState = (state) => {
       selectedLayoutId: state.BuildingReducer.selectedLayoutId ?? null
     },
     ArmyReducer: {
+      edition,
+      tableSize,
       armys,
       lastSelectedModelData: isObject(state.ArmyReducer.lastSelectedModelData)
         ? { ...state.ArmyReducer.lastSelectedModelData }

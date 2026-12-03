@@ -6,13 +6,18 @@ import { selectBuildings } from "../GameState/BuildingSlice";
 import {
   selectArmys,
   moveSelectedModels,
-  removeModelFromUnit
+  removeModelFromUnit,
+  getTableDimensions,
+  selectTableSize
 } from "../GameState/ArmySlice";
 import { useEffect, useRef, useState } from "react";
+
 function GameMap({ zoom }) {
   const armys = useSelector(selectArmys);
+  const tableSize = useSelector(selectTableSize);
   const buildings = useSelector(selectBuildings);
   const map = useSelector(selectMap);
+  const tableDimensions = getTableDimensions(tableSize);
   //model movement
   const [isMovingModels, setIsMovingModels] = useState(false);
   const [currentMouseCoords, setCurrentMouseCoords] = useState({ X: 0, Y: 0 }); //can add model width to both numbers to draw line from center
@@ -69,8 +74,8 @@ function GameMap({ zoom }) {
   return (
     <div
       style={{
-        width: `${44 * 10 * zoom}px`,
-        height: `${70 * 10 * zoom}px`,
+        width: `${tableDimensions.width * 10 * zoom}px`,
+        height: `${tableDimensions.height * 10 * zoom}px`,
         position: "relative",
         left: `${map.X}px`,
         top: `${map.Y}px`,
@@ -191,8 +196,8 @@ function GameMap({ zoom }) {
           zIndex: 2,
           pointerEvents: "none"
         }}
-        width={`${44 * 10 * zoom}px`}
-        height={`${70 * 10 * zoom}px`}
+        width={`${tableDimensions.width * 10 * zoom}px`}
+        height={`${tableDimensions.height * 10 * zoom}px`}
       >
         <text
           style={{

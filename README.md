@@ -18,11 +18,23 @@ matching image from Openverse. No API key is required. Results are filtered to
 CC0, public domain, CC BY, or CC BY-SA images. Hover over the model to see the
 creator, source, and license links.
 
+## Edition data
+
+Faction, model, and unit-size catalogs are requested from
+`public/<edition>/` (`factionData.json`, `modelData.json`, and
+`unitSizeData.json`). The repository currently includes 10th-edition catalogs.
+Add catalogs for another edition under its matching directory to enable its
+army pickers. Tournament layouts are also loaded by edition; the included
+layouts are in `public/11th/` and are designed for a 44 × 60 inch table.
+
+The left panel lets you choose the edition and table size. Available table
+sizes are 44 × 30, 44 × 60, and 44 × 90 inches.
+
 ## Units and controls
 
 The right panel lets you add units at a chosen model count and resize units
-already on the board. Maximum sizes are loaded from the Warhammer 40,000 10th
-edition catalogues used by New Recruit and maintained by
+already on the board. Maximum sizes in the included 10th-edition catalog are
+from the Warhammer 40,000 catalogues used by New Recruit and maintained by
 [BSData](https://github.com/BSData/wh40k-10e).
 Some uncovered datasheets have manually verified 10th-edition composition
 limits. Names with no available limit default to one model; the unit picker
