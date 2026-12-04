@@ -8,7 +8,7 @@ import {
 } from "./GameState/ArmySlice";
 import { useEffect } from "react";
 
-function Game() {
+function Game({ is3D }) {
   const dispatch = useDispatch();
   const edition = useSelector(selectEdition);
 
@@ -51,7 +51,7 @@ function Game() {
     };
   }, [dispatch, edition]);
 
-  return <GameBoard />;
+  return <GameBoard is3D={is3D} />;
 }
 
 export default Game;

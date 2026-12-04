@@ -12,7 +12,7 @@ import {
 } from "../GameState/ArmySlice";
 import { useEffect, useRef, useState } from "react";
 
-function GameMap({ zoom }) {
+function GameMap({ zoom, is3D, camera }) {
   const armys = useSelector(selectArmys);
   const tableSize = useSelector(selectTableSize);
   const buildings = useSelector(selectBuildings);
@@ -73,6 +73,7 @@ function GameMap({ zoom }) {
 
   return (
     <div
+      className={`game-map${is3D ? " is-3d" : ""}`}
       style={{
         width: `${tableDimensions.width * 10 * zoom}px`,
         height: `${tableDimensions.height * 10 * zoom}px`,
@@ -80,14 +81,25 @@ function GameMap({ zoom }) {
         left: `${map.X}px`,
         top: `${map.Y}px`,
         background:
-          "linear-gradient(#252321 0, #252321 8.33%, #41413a 8.33%, #41413a 91.67%, #252321 91.67%, #252321 100%)"
+          "linear-gradient(#252321 0, #252321 8.33%, #41413a 8.33%, #41413a 91.67%, #252321 91.67%, #252321 100%)",
+        transformStyle: "preserve-3d",
+        transformOrigin: "center center",
+        transform: is3D
+          ? `rotateX(${camera.tilt}deg) rotateZ(${camera.yaw}deg)`
+          : undefined,
+        "--board-thickness": `${20 * zoom}px`
       }}
       onMouseMove={(event) => {
         const start = dragStart.current;
         if (start && isMovingModels) {
           event.preventDefault();
-          const movementX = (event.clientX - start.clientX) / zoom;
-          const movementY = (event.clientY - start.clientY) / zoom;
+          const screenX = (event.clientX - start.clientX) / zoom;
+          const screenY = (event.clientY - start.clientY) / zoom;
+          const yaw = is3D ? (camera.yaw * Math.PI) / 180 : 0;
+          const tilt = is3D ? (camera.tilt * Math.PI) / 180 : 0;
+          const rotatedY = screenY / Math.max(Math.cos(tilt), 0.17);
+          const movementX = Math.cos(yaw) * screenX + Math.sin(yaw) * rotatedY;
+          const movementY = -Math.sin(yaw) * screenX + Math.cos(yaw) * rotatedY;
           if (event.ctrlKey) start.snapOnStart = true;
           const shouldSnap = start.snapOnStart;
           let targetDeltaX = movementX;
@@ -131,6 +143,14 @@ function GameMap({ zoom }) {
       onMouseUp={finishModelMove}
       onMouseLeave={finishModelMove}
     >
+      {is3D && (
+        <>
+          <div className="game-board-side game-board-side-back" />
+          <div className="game-board-side game-board-side-front" />
+          <div className="game-board-side game-board-side-left" />
+          <div className="game-board-side game-board-side-right" />
+        </>
+      )}
       {armys[0].units.map((unit) =>
         unit.models.map((model) => (
           <GameModel
@@ -152,6 +172,7 @@ function GameMap({ zoom }) {
             setHoveredModel={setHoveredModel}
             color={"rgb(211, 39, 0)"}
             selectedColor={"rgb(211, 139, 100)"}
+            is3D={is3D}
           />
         ))
       )}
@@ -176,6 +197,7 @@ function GameMap({ zoom }) {
             setHoveredModel={setHoveredModel}
             color={"rgb(0, 60, 211)"}
             selectedColor={"rgb(100, 160, 211)"}
+            is3D={is3D}
           />
         ))
       )}
@@ -188,6 +210,7 @@ function GameMap({ zoom }) {
           X={building.X}
           Y={building.Y}
           isRuin={building.isRuin}
+          is3D={is3D}
         />
       ))}
       <svg

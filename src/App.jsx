@@ -13,6 +13,7 @@ function App() {
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [is3D, setIs3D] = useState(false);
 
   useEffect(() => {
     const handleEscape = (event) => {
@@ -39,7 +40,7 @@ function App() {
             <ResizeHandle width={leftWidth} setWidth={setLeftWidth} side="left" />
           )}
           <main className="game-area">
-            <Game />
+            <Game is3D={is3D} />
           </main>
           {!rightCollapsed && (
             <ResizeHandle
@@ -52,6 +53,8 @@ function App() {
             width={rightWidth}
             collapsed={rightCollapsed}
             onToggle={() => setRightCollapsed(!rightCollapsed)}
+            is3D={is3D}
+            onIs3DChange={setIs3D}
           />
         </div>
       </div>

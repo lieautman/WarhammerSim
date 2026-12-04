@@ -4,6 +4,7 @@ import { selectModel, selectUnit } from "../../GameState/ArmySlice";
 import { Tooltip } from "@mui/material";
 
 const imageSearches = new Map();
+const CYLINDER_SEGMENT_COUNT = 24;
 
 const searchModelImage = (name) => {
   if (!imageSearches.has(name)) {
@@ -61,13 +62,27 @@ function GameModel({
   unitAnchor,
   setHoveredModel,
   color,
-  selectedColor
+  selectedColor,
+  is3D
 }) {
   const dispatch = useDispatch();
   const [imageUrl, setImageUrl] = useState("");
   const [imageAttribution, setImageAttribution] = useState(null);
   const [imageSearchError, setImageSearchError] = useState("");
   const [isLoadingImage, setIsLoadingImage] = useState(false);
+  const baseDepth = 0.5 * 10 * zoom;
+  const modelBaseWidth = baseWidth * 10 * zoom;
+  const modelBaseHeight = baseHeight * 10 * zoom;
+  const radiusX = modelBaseWidth / 2;
+  const radiusY = modelBaseHeight / 2;
+  const circumference =
+    Math.PI *
+    (3 * (modelBaseWidth + modelBaseHeight) -
+      Math.sqrt(
+        (3 * modelBaseWidth + modelBaseHeight) *
+          (modelBaseWidth + 3 * modelBaseHeight)
+      ));
+  const cylinderSegmentWidth = circumference / CYLINDER_SEGMENT_COUNT;
 
   useEffect(() => {
     let cancelled = false;
@@ -122,18 +137,21 @@ function GameModel({
       arrow
     >
       <div
+        className={`game-model-base${is3D ? " is-3d" : ""}`}
         style={{
           backgroundImage: imageUrl ? `url(${JSON.stringify(imageUrl)})` : undefined,
           backgroundSize: "cover",
           backgroundPosition: "center",
-          width: `${baseWidth * 10 * zoom}px`,
-          height: `${baseHeight * 10 * zoom}px`,
+          width: `${modelBaseWidth}px`,
+          height: `${modelBaseHeight}px`,
           borderRadius: "100%",
           backgroundColor: `${isSelected ? selectedColor : color}`,
           position: "absolute",
           left: `${X * zoom}px`,
           top: `${Y * zoom}px`,
-          zIndex: 1
+          zIndex: 1,
+          transform: is3D ? `translateZ(${baseDepth}px)` : undefined,
+          transformStyle: is3D ? "preserve-3d" : undefined
         }}
         onMouseDown={(event) => {
           if (event.button !== 0) return;
@@ -168,7 +186,44 @@ function GameModel({
         }}
         onMouseEnter={() => setHoveredModel({ armyId, unitId, modelId })}
         onMouseLeave={() => setHoveredModel(null)}
-      />
+      >
+        {is3D &&
+        Array.from({ length: CYLINDER_SEGMENT_COUNT }, (_, index) => {
+          const angle = (index / CYLINDER_SEGMENT_COUNT) * Math.PI * 2;
+          const centerX = radiusX * Math.cos(angle);
+          const centerY = radiusY * Math.sin(angle);
+          const tangentAngle =
+            (Math.atan2(radiusY * Math.cos(angle), -radiusX * Math.sin(angle)) *
+              180) /
+            Math.PI;
+
+          return (
+            <div
+              key={index}
+              className="game-model-cylinder-side"
+              style={{
+                left: `calc(50% - ${cylinderSegmentWidth / 2}px)`,
+                top: `calc(50% - ${baseDepth / 2}px)`,
+                width: `${cylinderSegmentWidth}px`,
+                height: `${baseDepth}px`,
+                transform: `translate3d(${centerX}px, ${centerY}px, ${-baseDepth / 2}px) rotateZ(${tangentAngle}deg) rotateX(90deg)`,
+                backgroundColor:
+                  index % 2 === 0 ? "#45423b" : "#383630"
+              }}
+            />
+          );
+        })}
+        {is3D && (
+        <div
+          className="game-model-cylinder-bottom"
+          style={{
+            width: `${modelBaseWidth}px`,
+            height: `${modelBaseHeight}px`,
+            transform: `translateZ(${-baseDepth}px)`
+          }}
+        />
+        )}
+      </div>
     </Tooltip>
   );
 }

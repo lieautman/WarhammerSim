@@ -1,8 +1,15 @@
 import ListUploaderArmy1 from "./ListUploader/ListUploaderArmy1";
 import UnitlPickerArmy1 from "./UnitPicker/UnitlPickerArmy1";
 import UnitlPickerArmy2 from "./UnitPicker/UnitlPickerArmy2";
+import { Checkbox, FormControlLabel } from "@mui/material";
 
-function RightOptionsContainer({ width, collapsed, onToggle }) {
+function RightOptionsContainer({
+  width,
+  collapsed,
+  onToggle,
+  is3D,
+  onIs3DChange
+}) {
   return (
     <div
       className={`side-panel ${collapsed ? "collapsed" : ""}`}
@@ -19,6 +26,15 @@ function RightOptionsContainer({ width, collapsed, onToggle }) {
         </button>
       </div>
       <div className="panel-content" hidden={collapsed}>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={is3D}
+              onChange={(event) => onIs3DChange(event.target.checked)}
+            />
+          }
+          label="3D mode"
+        />
         <UnitlPickerArmy1 />
         <UnitlPickerArmy2 />
         <ListUploaderArmy1 />
