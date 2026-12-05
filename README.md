@@ -30,6 +30,15 @@ layouts are in `public/11th/` and are designed for a 44 × 60 inch table.
 The left panel lets you choose the edition and table size. Available table
 sizes are 44 × 30, 44 × 60, and 44 × 90 inches.
 
+The colored deployment areas at the board ends are fixed at 5 inches on every
+table size. Tournament layout Y coordinates are shifted by 5 inches to account
+for the off-board area. A previously selected layout is refreshed from its
+source data if its saved coordinates are stale. Optional
+`walls` arrays list the `north`, `east`, `south`, and `west` edges to show in
+3D; omitted wall data defaults to all four edges, while an explicit partial
+list leaves other edges open. Manually added buildings start with all four
+walls.
+
 ## Units and controls
 
 The right panel lets you add units at a chosen model count and resize units

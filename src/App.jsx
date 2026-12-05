@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import LeftOptionsContainer from "./LeftOptions/LeftOptionsContainer";
-import RightOptionsContainer from "./RightOptions/RightOptionsContainer";
 import Game from "./Game/Game";
 import GameMenu from "./Game/GameMenu";
 import { FINISH_MODEL_MOVE } from "./Game/GameState/GameHistory";
@@ -9,9 +8,7 @@ import { useDispatch } from "react-redux";
 function App() {
   const dispatch = useDispatch();
   const [leftWidth, setLeftWidth] = useState(() => window.innerWidth * 0.2);
-  const [rightWidth, setRightWidth] = useState(() => window.innerWidth * 0.2);
   const [leftCollapsed, setLeftCollapsed] = useState(false);
-  const [rightCollapsed, setRightCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [is3D, setIs3D] = useState(false);
 
@@ -35,6 +32,8 @@ function App() {
             width={leftWidth}
             collapsed={leftCollapsed}
             onToggle={() => setLeftCollapsed(!leftCollapsed)}
+            is3D={is3D}
+            onIs3DChange={setIs3D}
           />
           {!leftCollapsed && (
             <ResizeHandle width={leftWidth} setWidth={setLeftWidth} side="left" />
@@ -42,20 +41,6 @@ function App() {
           <main className="game-area">
             <Game is3D={is3D} />
           </main>
-          {!rightCollapsed && (
-            <ResizeHandle
-              width={rightWidth}
-              setWidth={setRightWidth}
-              side="right"
-            />
-          )}
-          <RightOptionsContainer
-            width={rightWidth}
-            collapsed={rightCollapsed}
-            onToggle={() => setRightCollapsed(!rightCollapsed)}
-            is3D={is3D}
-            onIs3DChange={setIs3D}
-          />
         </div>
       </div>
       {menuOpen && <GameMenu onClose={() => setMenuOpen(false)} />}

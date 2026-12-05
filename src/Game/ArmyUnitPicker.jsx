@@ -14,7 +14,7 @@ import {
   selectUnitMaxSizes,
   selectUnitSizeDataError,
   selectUnitSizeDataStatus
-} from "../../Game/GameState/ArmySlice";
+} from "./GameState/ArmySlice";
 
 function ArmyUnitPicker({ armyId }) {
   const modelData = useSelector(selectModelData);

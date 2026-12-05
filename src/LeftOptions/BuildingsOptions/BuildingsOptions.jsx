@@ -17,8 +17,10 @@ import {
 import ListOfBuildings from "./ListOfBuildings";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  BOARD_EXTENSION_OFFSET,
   addBuilding,
   loadBuildingLayout,
+  selectBuildings,
   selectSelectedBuildingLayout
 } from "../../Game/GameState/BuildingSlice";
 import { useEffect, useState } from "react";
@@ -30,6 +32,7 @@ import {
 function BuildingSOptions() {
   const dispatch = useDispatch();
   const selectedLayoutId = useSelector(selectSelectedBuildingLayout);
+  const buildings = useSelector(selectBuildings);
   const edition = useSelector(selectEdition);
   const tableSize = useSelector(selectTableSize);
   const [buildingHeight, setBuildingHeight] = useState(10);
@@ -77,6 +80,30 @@ function BuildingSOptions() {
       isMounted = false;
     };
   }, [edition]);
+
+  useEffect(() => {
+    if (!selectedLayoutId) return;
+    const layout = tournamentLayouts.find(
+      (item) => item.id === selectedLayoutId
+    );
+    if (
+      !layout ||
+      (layout.terrain.length === buildings.length &&
+        layout.terrain.every((building, index) => {
+          const currentBuilding = buildings[index];
+          return (
+            currentBuilding.X === building.X &&
+            currentBuilding.Y === building.Y - BOARD_EXTENSION_OFFSET &&
+            currentBuilding.XSize === building.XSize &&
+            currentBuilding.YSize === building.YSize
+          );
+        }))
+    ) {
+      return;
+    }
+
+    dispatch(loadBuildingLayout(layout));
+  }, [buildings, dispatch, selectedLayoutId, tournamentLayouts]);
 
   const layoutsMatchTableSize = tableSize === "44x60";
 
@@ -208,7 +235,8 @@ function BuildingSOptions() {
                     YSize: buildingHeight,
                     X: buildingX,
                     Y: buildingY,
-                    isRuin: buildingIsRuin
+                    isRuin: buildingIsRuin,
+                    walls: ["north", "east", "south", "west"]
                   })
                 );
               }}

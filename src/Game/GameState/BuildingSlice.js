@@ -1,5 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+export const BUILDING_WALL_EDGES = ["north", "east", "south", "west"];
+export const BOARD_EXTENSION_OFFSET = 50;
+
 const initialState = {
   buildings: [],
   selectedLayoutId: null
@@ -11,6 +14,9 @@ export const BuildingSlice = createSlice({
   reducers: {
     addBuilding: (state, action) => {
       let newBuilding = { ...action.payload };
+      if (!Array.isArray(newBuilding.walls)) {
+        newBuilding.walls = [...BUILDING_WALL_EDGES];
+      }
       newBuilding.buildingId =
         state.buildings.length === 0
           ? 0
@@ -28,6 +34,10 @@ export const BuildingSlice = createSlice({
     loadBuildingLayout: (state, action) => {
       state.buildings = action.payload.terrain.map((building, index) => ({
         ...building,
+        Y: building.Y - BOARD_EXTENSION_OFFSET,
+        walls: Array.isArray(building.walls)
+          ? building.walls
+          : [...BUILDING_WALL_EDGES],
         buildingId: index
       }));
       state.selectedLayoutId = action.payload.id;

@@ -106,31 +106,54 @@ body {
   left: 100%;
 }
 
-.game-building.is-3d::before,
-.game-building.is-3d::after {
+.game-building-wall {
   position: absolute;
   background: var(--wall-color);
-  content: "";
   pointer-events: none;
+  border: 1px solid rgba(201, 165, 109, 0.5);
+  box-sizing: border-box;
 }
 
-.game-building.is-3d::before {
-  top: 100%;
-  left: 0;
+.game-building-wall-north,
+.game-building-wall-south {
   width: 100%;
   height: var(--wall-height);
-  transform: rotateX(-90deg);
-  transform-origin: top;
+  transform: rotateX(90deg);
+  transform-origin: top left;
 }
 
-.game-building.is-3d::after {
+.game-building-wall-north {
   top: 0;
-  left: 100%;
+  left: 0;
+}
+
+.game-building-wall-south {
+  top: 100%;
+  left: 0;
+}
+
+.game-building-wall-east,
+.game-building-wall-west {
   width: var(--wall-depth);
   height: var(--wall-height);
-  transform: rotateY(90deg);
-  transform-origin: left top;
+  transform: rotateZ(90deg) rotateX(90deg);
+  transform-origin: top left;
+}
+
+.game-building-wall-west {
+  top: 0;
+  left: 0;
   background: var(--wall-side-color);
+}
+
+.game-building-wall-east {
+  top: 0;
+  left: 100%;
+  background: var(--wall-side-color);
+}
+
+.game-building.is-3d {
+  transform-style: preserve-3d;
 }
 
 .game-model-base.is-3d {
@@ -222,6 +245,80 @@ body {
   width: 100%;
   padding: 8px;
   overflow: auto;
+}
+
+.game-phase-navigation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.game-phase-navigation button {
+  min-height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-panel-raised);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+}
+
+.game-phase-navigation button[aria-pressed="true"] {
+  border-color: var(--color-gold);
+  background: rgba(201, 165, 109, 0.18);
+  color: var(--color-gold);
+}
+
+.game-phase-navigation button:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.game-phase-content {
+  display: grid;
+  gap: 12px;
+}
+
+.game-phase-section {
+  display: grid;
+  gap: 8px;
+}
+
+.game-phase-section h2,
+.army-setup h3,
+.army-list-importer h4 {
+  margin: 0;
+  color: var(--color-gold);
+}
+
+.army-setup {
+  display: grid;
+  gap: 12px;
+}
+
+.army-setup > div {
+  min-width: 0;
+}
+
+.army-list-importer {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.army-list-importer-controls {
+  display: grid;
+  gap: 8px;
+}
+
+.army-list-importer-error {
+  margin: 0;
+  color: #e7a18d;
+  font-size: 0.875rem;
 }
 
 .game-settings {

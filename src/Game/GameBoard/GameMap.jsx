@@ -1,8 +1,11 @@
 import GameModel from "./Figurines/GameModel";
 import GameBuilding from "./Figurines/GameBuilding";
 import { useDispatch, useSelector } from "react-redux";
+import {
+  BOARD_EXTENSION_OFFSET,
+  selectBuildings
+} from "../GameState/BuildingSlice";
 import { selectMap } from "../GameState/MapSlice";
-import { selectBuildings } from "../GameState/BuildingSlice";
 import {
   selectArmys,
   moveSelectedModels,
@@ -18,6 +21,7 @@ function GameMap({ zoom, is3D, camera }) {
   const buildings = useSelector(selectBuildings);
   const map = useSelector(selectMap);
   const tableDimensions = getTableDimensions(tableSize);
+  const boardExtensionSize = BOARD_EXTENSION_OFFSET * zoom;
   //model movement
   const [isMovingModels, setIsMovingModels] = useState(false);
   const [currentMouseCoords, setCurrentMouseCoords] = useState({ X: 0, Y: 0 }); //can add model width to both numbers to draw line from center
@@ -81,13 +85,14 @@ function GameMap({ zoom, is3D, camera }) {
         left: `${map.X}px`,
         top: `${map.Y}px`,
         background:
-          "linear-gradient(#252321 0, #252321 8.33%, #41413a 8.33%, #41413a 91.67%, #252321 91.67%, #252321 100%)",
+          "linear-gradient(#252321 0, #252321 var(--board-extension-size), #41413a var(--board-extension-size), #41413a calc(100% - var(--board-extension-size)), #252321 calc(100% - var(--board-extension-size)), #252321 100%)",
         transformStyle: "preserve-3d",
         transformOrigin: "center center",
         transform: is3D
           ? `rotateX(${camera.tilt}deg) rotateZ(${camera.yaw}deg)`
           : undefined,
-        "--board-thickness": `${20 * zoom}px`
+        "--board-thickness": `${20 * zoom}px`,
+        "--board-extension-size": `${boardExtensionSize}px`
       }}
       onMouseMove={(event) => {
         const start = dragStart.current;
@@ -209,6 +214,7 @@ function GameMap({ zoom, is3D, camera }) {
           zoom={zoom}
           X={building.X}
           Y={building.Y}
+          walls={building.walls}
           isRuin={building.isRuin}
           is3D={is3D}
         />

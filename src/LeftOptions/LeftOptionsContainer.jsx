@@ -1,12 +1,19 @@
-import BuildingSOptions from "./BuildingsOptions/BuildingsOptions";
-import FactionPickerArmy1 from "./FactionPicker/FactionPickerArmy1";
-import FactionPickerArmy2 from "./FactionPicker/FactionPickerArmy2";
-import GameSettings from "./GameSettings";
+import { useState } from "react";
+import GameSetup from "../Game/GameSetup";
+import GamePlay from "../Game/GamePlay";
 
-function LeftOptionsContainer({ width, collapsed, onToggle }) {
+function LeftOptionsContainer({
+  width,
+  collapsed,
+  onToggle,
+  is3D,
+  onIs3DChange
+}) {
+  const [phase, setPhase] = useState("setup");
+
   return (
     <div
-      className={`side-panel ${collapsed ? "collapsed" : ""}`}
+      className={`side-panel left-options-panel${collapsed ? " collapsed" : ""}`}
       style={{ width: collapsed ? 40 : width }}
     >
       <div className="panel-toolbar">
@@ -19,12 +26,33 @@ function LeftOptionsContainer({ width, collapsed, onToggle }) {
           {collapsed ? "›" : "‹"}
         </button>
       </div>
-      <div className="panel-content" hidden={collapsed}>
-        <GameSettings />
-        <BuildingSOptions />
-        <FactionPickerArmy1 />
-        <FactionPickerArmy2 />
-      </div>
+      {!collapsed && (
+        <>
+          <nav className="game-phase-navigation" aria-label="Game phase">
+            <button
+              type="button"
+              aria-pressed={phase === "setup"}
+              onClick={() => setPhase("setup")}
+            >
+              Setup
+            </button>
+            <button
+              type="button"
+              aria-pressed={phase === "play"}
+              onClick={() => setPhase("play")}
+            >
+              Play
+            </button>
+          </nav>
+          <div className="panel-content">
+            {phase === "setup" ? (
+              <GameSetup />
+            ) : (
+              <GamePlay is3D={is3D} onIs3DChange={onIs3DChange} />
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
