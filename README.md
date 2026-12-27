@@ -9,6 +9,13 @@ catalogs, and browser-saved sessions:
 - `mobile/` contains the touch-first mobile browser app, with a board view,
   bottom navigation, setup/play sheets, and touch-friendly board controls.
 
+The production entry point selects the mobile app when the viewport is at most
+768 pixels wide or the device reports touch points. In **Game settings →
+App display**, either checkbox overrides the default for its device type.
+Changing a preference saves it and reloads the app. `npm start` follows the
+same selection in development; `npm run start:mobile` always opens the mobile
+app for focused development.
+
 ## Development
 
 Install dependencies with `npm install`, then run `npm start` to start the Vite

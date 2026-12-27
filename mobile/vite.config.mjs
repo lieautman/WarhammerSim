@@ -8,7 +8,10 @@ const mobileRoot = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   root: mobileRoot,
   plugins: [react()],
-  base: "./",
+  base:
+    process.env.NODE_ENV === "production"
+      ? "/WarhammerSim/mobile/"
+      : "/",
   publicDir: resolve(mobileRoot, "../web/public"),
   build: {
     outDir: resolve(mobileRoot, "../build/mobile"),
