@@ -1,15 +1,29 @@
 # Warhammer Sim
 
+## Apps
+
+The repository contains two interfaces that share the same game components,
+catalogs, and browser-saved sessions:
+
+- `web/` contains the desktop app.
+- `mobile/` contains the touch-first mobile browser app, with a board view,
+  bottom navigation, setup/play sheets, and touch-friendly board controls.
+
 ## Development
 
 Install dependencies with `npm install`, then run `npm start` to start the Vite
-development server at <http://localhost:5173>.
+development server for the desktop app at <http://localhost:5173>. Run
+`npm run start:mobile` to start the mobile app. To open it on a phone on the
+same network, run `npm run start:mobile -- --host 0.0.0.0` and visit the
+development server address from the phone.
 
 ## Build and deploy
 
-Run `npm run build` to create a production build in `build/`. The project is
-configured for deployment at <http://lieautman.github.io/WarhammerSim>; run
-`npm run deploy` to publish the build with GitHub Pages.
+Run `npm run build` to create production builds for both apps in `build/` and
+`build/mobile/`. The desktop app is configured for deployment at
+<http://lieautman.github.io/WarhammerSim>; the mobile app is available at
+<http://lieautman.github.io/WarhammerSim/mobile/>. Run `npm run deploy` to
+publish both with GitHub Pages.
 
 ## Model images
 
@@ -21,14 +35,14 @@ creator, source, and license links.
 ## Edition data
 
 Faction, model, and unit-size catalogs are requested from
-`public/<edition>/` (`factionData.json`, `modelData.json`, and
+`web/public/<edition>/` (`factionData.json`, `modelData.json`, and
 `unitSizeData.json`). The repository currently includes 10th-edition catalogs.
 Add catalogs for another edition under its matching directory to enable its
 army pickers. Tournament layouts are also loaded by edition; the included
-layouts are in `public/11th/` and are designed for a 44 × 60 inch table.
+layouts are in `web/public/11th/` and are designed for a 44 × 60 inch table.
 
-The left panel lets you choose the edition and table size. Available table
-sizes are 44 × 30, 44 × 60, and 44 × 90 inches.
+The desktop left panel lets you choose the edition and table size. Available
+table sizes are 44 × 30, 44 × 60, and 44 × 90 inches.
 
 The colored deployment areas at the board ends are fixed at 5 inches on every
 table size. Tournament layout Y coordinates are shifted by 5 inches to account
@@ -52,6 +66,10 @@ reports how many entries use this fallback.
 Ctrl+Shift+click a model to select its whole unit. Hold Ctrl and move the mouse
 to move selected models together. Hover a model and press Delete to remove it;
 removing a unit's last model removes that unit.
+
+On mobile, drag the board to pan and drag a model to move it. Pinch or use the
+on-board zoom buttons to zoom. The Setup and Play buttons open scrollable
+control sheets; select a model to reveal its remove control.
 
 ## Game sessions
 

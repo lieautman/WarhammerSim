@@ -1,0 +1,236 @@
+:root {
+  color-scheme: dark;
+  --mobile-nav-height: 68px;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+.mobile-app {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg);
+  box-sizing: border-box;
+}
+
+.mobile-header {
+  z-index: 2;
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.mobile-header h1,
+.mobile-sheet-heading h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.mobile-eyebrow {
+  margin: 0 0 2px;
+  color: var(--color-gold);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mobile-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.mobile-board {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.mobile-board .game-board-viewport {
+  height: 100% !important;
+}
+
+.mobile-navigation {
+  z-index: 3;
+  display: grid;
+  min-height: var(--mobile-nav-height);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.mobile-navigation button {
+  display: grid;
+  min-width: 0;
+  min-height: 58px;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  touch-action: manipulation;
+}
+
+.mobile-navigation button span {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.mobile-navigation button[aria-pressed="true"] {
+  background: rgba(201, 165, 109, 0.1);
+  color: var(--color-gold);
+}
+
+.mobile-navigation button:focus-visible,
+.mobile-sheet-close:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -3px;
+}
+
+.mobile-sheet {
+  position: absolute;
+  z-index: 4;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  max-height: min(78%, 680px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-panel);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+}
+
+.mobile-sheet-heading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-panel-raised);
+}
+
+.mobile-sheet-close {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.5rem;
+  touch-action: manipulation;
+}
+
+.mobile-sheet-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+
+.mobile-sheet-content .panel-content {
+  overflow: visible;
+  padding: 0;
+}
+
+.mobile-sheet-content .game-phase-content {
+  gap: 16px;
+}
+
+.mobile-sheet-content .game-phase-section {
+  gap: 10px;
+}
+
+.mobile-sheet-content .MuiButton-root,
+.mobile-sheet-content .MuiInputBase-root,
+.mobile-sheet-content .MuiFormControlLabel-root {
+  min-height: 44px;
+}
+
+.mobile-sheet-content .MuiInputBase-input {
+  font-size: 16px;
+}
+
+.mobile-sheet-content .MuiFormControlLabel-root {
+  margin: 0;
+}
+
+.game-board-controls {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.game-board-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(25, 27, 30, 0.94);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.game-board-controls button:hover,
+.game-board-controls button:focus-visible {
+  border-color: var(--color-gold);
+  outline: none;
+}
+
+.game-board-controls .game-board-remove {
+  color: #e7a18d;
+}
+
+@media (max-width: 360px) {
+  .mobile-header {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .mobile-hint {
+    max-width: 150px;
+    font-size: 0.65rem;
+  }
+}

@@ -94,7 +94,7 @@ function GameMap({ zoom, is3D, camera }) {
         "--board-thickness": `${20 * zoom}px`,
         "--board-extension-size": `${boardExtensionSize}px`
       }}
-      onMouseMove={(event) => {
+      onPointerMove={(event) => {
         const start = dragStart.current;
         if (start && isMovingModels) {
           event.preventDefault();
@@ -145,8 +145,8 @@ function GameMap({ zoom, is3D, camera }) {
           event.stopPropagation();
         }
       }}
-      onMouseUp={finishModelMove}
-      onMouseLeave={finishModelMove}
+      onPointerUp={finishModelMove}
+      onPointerCancel={finishModelMove}
     >
       {is3D && (
         <>

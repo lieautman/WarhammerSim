@@ -153,10 +153,11 @@ function GameModel({
           transform: is3D ? `translateZ(${baseDepth}px)` : undefined,
           transformStyle: is3D ? "preserve-3d" : undefined
         }}
-        onMouseDown={(event) => {
+        onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.preventDefault();
           event.stopPropagation();
+          event.currentTarget.setPointerCapture(event.pointerId);
           if (event.ctrlKey && event.shiftKey) {
             dispatch(selectUnit({ armyId, unitId, selected: true }));
             startModelMove(event, unitAnchor);
@@ -184,8 +185,8 @@ function GameModel({
             });
           }
         }}
-        onMouseEnter={() => setHoveredModel({ armyId, unitId, modelId })}
-        onMouseLeave={() => setHoveredModel(null)}
+        onPointerEnter={() => setHoveredModel({ armyId, unitId, modelId })}
+        onPointerLeave={() => setHoveredModel(null)}
       >
         {is3D &&
         Array.from({ length: CYLINDER_SEGMENT_COUNT }, (_, index) => {

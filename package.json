@@ -15,10 +15,13 @@
     "react-redux": "^9.2.0"
   },
   "scripts": {
-    "start": "vite",
+    "start": "vite --config web/vite.config.mjs",
+    "start:mobile": "vite --config mobile/vite.config.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
-    "build": "vite build",
+    "build": "npm run build:web && npm run build:mobile",
+    "build:web": "vite build --config web/vite.config.mjs",
+    "build:mobile": "vite build --config mobile/vite.config.mjs",
     "test": "vitest"
   },
   "devDependencies": {
